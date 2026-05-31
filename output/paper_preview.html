@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Paper Preview — Beyond Reflex Time</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <style>
+    :root {
+      --fg: #1f2937;
+      --fg-muted: #4b5563;
+      --bg: #fafaf9;
+      --panel: #ffffff;
+      --accent: #1e3a8a;
+      --accent-soft: #dbeafe;
+      --border: #e5e7eb;
+      --ref-bg: #ecfdf5;
+      --ref-fg: #065f46;
+      --sec-bg: #fef3c7;
+      --sec-fg: #92400e;
+      --maxw: 880px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+                   "Source Sans 3", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                   Arial, sans-serif;
+      line-height: 1.62;
+      font-size: 16px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre, tt {
+      font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+    pre { background: #f3f4f6; padding: 0.8em 1em; border-radius: 6px; overflow-x: auto; }
+    blockquote {
+      border-left: 3px solid var(--accent-soft);
+      padding: 0.25em 1em;
+      margin: 1em 0;
+      color: var(--fg-muted);
+      background: #f8fafc;
+    }
+    table {
+      border-collapse: collapse;
+      margin: 1em 0;
+      width: 100%;
+      font-size: 0.94em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+    aside.toc {
+      position: sticky; top: 0; align-self: start;
+      max-height: 100vh; overflow-y: auto;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px 60px;
+      font-size: 0.91em;
+    }
+    aside.toc h2 {
+      margin: 4px 0 12px;
+      font-size: 0.78em;
+      letter-spacing: 0.08em;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+    }
+    aside.toc ul { list-style: none; padding-left: 14px; margin: 0; }
+    aside.toc ul.toc-root { padding-left: 0; }
+    aside.toc li { margin: 3px 0; }
+    aside.toc a { color: var(--fg); }
+    aside.toc a:hover { color: var(--accent); }
+    .toc-section {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; padding: 4px 0; font-weight: 600;
+      border-bottom: 1px dashed transparent;
+    }
+    .toc-section:hover { border-bottom-color: var(--accent-soft); }
+    .toc-section-title { font-size: 0.95em; }
+
+    main {
+      padding: 28px clamp(28px, 5vw, 80px) 80px;
+      max-width: 100%;
+    }
+    .paper-header {
+      max-width: var(--maxw);
+      margin: 0 auto 28px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .paper-header h1 {
+      margin: 0 0 6px; font-size: 1.32em; color: var(--accent);
+    }
+    .paper-header .subline {
+      color: var(--fg-muted); font-size: 0.88em;
+    }
+    .banner-status {
+      margin-top: 10px; display: flex; gap: 16px; flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill-count { font-size: 0.85em; color: var(--fg-muted); }
+
+    .paper-section {
+      max-width: var(--maxw);
+      margin: 0 auto 48px;
+      padding: 22px 26px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .section-file {
+      margin: 0;
+      font-size: 0.82em;
+      font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+      color: var(--fg-muted);
+      font-weight: 500;
+    }
+
+    .section-body h2 {
+      color: var(--accent);
+      margin: 0.2em 0 0.6em;
+      font-size: 1.32em;
+      border-bottom: 2px solid var(--accent-soft);
+      padding-bottom: 4px;
+    }
+    .section-body h3 {
+      margin-top: 1.6em;
+      font-size: 1.10em;
+      color: #0f172a;
+    }
+    .section-body h4 { font-size: 1.0em; color: #1f2937; }
+    .section-body p { margin: 0.7em 0; text-align: justify; }
+    .section-body li { margin: 0.25em 0; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid;
+      vertical-align: middle;
+    }
+    .ref-token {
+      background: var(--ref-bg);
+      color: var(--ref-fg);
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 0.86em;
+      font-weight: 600;
+    }
+    .sec-ref {
+      background: var(--sec-bg);
+      color: var(--sec-fg);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="toc">
+      <h2>Table of contents</h2>
+      <ul class="toc-root"><li><a class="toc-section" href="#00_meta"><span class="toc-section-title">00 meta</span><span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span></a>
+<ul>
+<li><a href="#abstract">Abstract</a></li>
+<li><a href="#index-terms">Index Terms</a></li>
+<li><a href="#page-word-budget-single-author-ieee-double-column">Page / Word Budget (single-author, IEEE double-column)</a></li>
+</ul>
+</li>
+<li><a class="toc-section" href="#01_introduction"><span class="toc-section-title">§I Introduction</span><span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span></a>
+<ul>
+<li><a href="#i-introduction">I. Introduction</a></li>
+</ul>
+</li>
+<li><a class="toc-section" href="#02_criteria"><span class="toc-section-title">§II Capability-Bounded Handoff</span><span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span></a>
+<ul>
+<li><a href="#ii-capability-bounded-handoff">II. Capability-Bounded Handoff</a></li>
+<ul>
+<li><a href="#iia-operational-predicates">II.A. Operational Predicates</a></li>
+<li><a href="#iib-decision-rules">II.B. Decision Rules</a></li>
+<li><a href="#iic-auditability">II.C. Auditability</a></li>
+</ul>
+</ul>
+</li>
+<li><a class="toc-section" href="#03_engineering"><span class="toc-section-title">§III Why Emergency Takeover Fails</span><span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span></a>
+<ul>
+<li><a href="#iii-why-emergency-takeover-fails">III. Why Emergency Takeover Fails</a></li>
+<ul>
+<li><a href="#iiia-cognitive-time-budget">III.A. Cognitive Time Budget</a></li>
+<li><a href="#iiib-mrm-and-geometry">III.B. MRM and Geometry</a></li>
+<li><a href="#iiic-long-tail-paradox">III.C. Long-Tail Paradox</a></li>
+</ul>
+</ul>
+</li>
+<li><a class="toc-section" href="#04_distributed_cps"><span class="toc-section-title">§IV Distributed CPS Stack</span><span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span></a>
+<ul>
+<li><a href="#iv-distributed-cps-stack">IV. Distributed CPS Stack</a></li>
+<ul>
+<li><a href="#iva-stack-architecture">IV.A. Stack Architecture</a></li>
+<li><a href="#ivb-accountability-vocabularies">IV.B. Accountability Vocabularies</a></li>
+<li><a href="#ivc-architectural-responsibility-failure">IV.C. Architectural Responsibility Failure</a></li>
+</ul>
+</ul>
+</li>
+<li><a class="toc-section" href="#05_agv"><span class="toc-section-title">§V AGV Comparison</span><span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span></a>
+<ul>
+<li><a href="#v-agv-comparison">V. AGV Comparison</a></li>
+</ul>
+</li>
+<li><a class="toc-section" href="#06_responsibility"><span class="toc-section-title">§VI Responsibility Allocation</span><span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span></a>
+<ul>
+<li><a href="#vi-responsibility-allocation">VI. Responsibility Allocation</a></li>
+<ul>
+<li><a href="#via-capability-margin-state">VI.A. Capability-Margin State</a></li>
+<li><a href="#vib-allocation-function">VI.B. Allocation Function</a></li>
+<li><a href="#vic-tunnel-entry-micro-case">VI.C. Tunnel-Entry Micro-Case</a></li>
+<li><a href="#vid-replay-validation-and-ablation">VI.D. Replay Validation and Ablation</a></li>
+<li><a href="#vie-regulatory-cross-walk">VI.E. Regulatory Cross-Walk</a></li>
+</ul>
+</ul>
+</li>
+<li><a class="toc-section" href="#07_legitimate_role"><span class="toc-section-title">§VII Human Roles</span><span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span></a>
+<ul>
+<li><a href="#vii-human-roles">VII. Human Roles</a></li>
+<ul>
+<li><a href="#viia-authority-granter">VII.A. Authority Granter</a></li>
+<li><a href="#viib-exception-adjudicator">VII.B. Exception Adjudicator</a></li>
+<li><a href="#viic-forensic-witness">VII.C. Forensic Witness</a></li>
+</ul>
+</ul>
+</li>
+<li><a class="toc-section" href="#08_limitations_conclusion"><span class="toc-section-title">§VIII Conclusion</span><span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span></a>
+<ul>
+<li><a href="#viii-conclusion">VIII. Conclusion</a></li>
+<ul>
+<li><a href="#viiia-limitations">VIII.A. Limitations</a></li>
+<li><a href="#viiib-open-questions">VIII.B. Open Questions</a></li>
+<li><a href="#viiic-closing-remarks">VIII.C. Closing Remarks</a></li>
+</ul>
+</ul>
+</li>
+<li><a class="toc-section" href="#99_references"><span class="toc-section-title">References</span><span class="status-pill" style="background:#f3f4f6;color:#6b7280;border-color:#6b7280;">PLACEHOLDER</span></a>
+<ul>
+<li><a href="#references">References</a></li>
+</ul>
+</li></ul>
+    </aside>
+    <main>
+      <header class="paper-header">
+        <h1>Beyond Reflex Time — Paper Preview</h1>
+        <div class="subline">
+          Build time: 2026-05-31 16:23:10 &nbsp;·&nbsp; Source: <code>scripts/paper/*.md</code>
+        </div>
+        <div class="banner-status"><span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span> <span class="pill-count">×9</span> <span class="status-pill" style="background:#cffafe;color:#0891b2;border-color:#0891b2;">MIXED</span> <span class="pill-count">×0</span> <span class="status-pill" style="background:#fef3c7;color:#d97706;border-color:#d97706;">SKELETON</span> <span class="pill-count">×0</span> <span class="status-pill" style="background:#f3f4f6;color:#6b7280;border-color:#6b7280;">PLACEHOLDER</span> <span class="pill-count">×1</span></div>
+      </header>
+      <section id="00_meta" class="paper-section">  <header class="section-header">    <h1 class="section-file">00_meta.md</h1>    <span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span>  </header>  <div class="section-body"><h1 id="capability-bounded-accountability-for-l3l4-autonomous-driving-handoffs">Capability-Bounded Accountability for L3/L4 Autonomous Driving Handoffs</h1>
+<p><strong>Author.</strong> Tianhang Zhu, Department of Electrical and Computer Engineering, Northwestern University.
+<strong>Course.</strong> COMP_ENG 364/464 Cyber-Physical Systems — Course Project, Spring 2026.</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Emergency human takeover should not be treated as the default safety mechanism for future L3/L4 passenger automated vehicles. As automation improves, the remaining handoff cases become rarer, more complex, and less recoverable by humans. The human therefore remains in the system, but not as a reflex safety net: the defensible roles are authority granting, exception adjudication, and forensic witnessing. A capability-bounded accountability framework permits responsibility to transfer to a human only when three operational conditions hold together: sufficient time-to-takeover (TTT), successful situational-awareness transfer (SAT), and feasible human control (CF). The same triad applies under L3 timed takeover requests and under L4 remote assistance, degraded-ODD exits, user-in-charge moments, and ambiguous post-MRM boundaries. Handoffs that fail the triad keep fallback responsibility with system-side actors. For post-incident analysis, the paper proposes robust minimum-margin attribution (RMMA), a safety-case evidence structure that converts TTT/SAT/CF and evidence completeness into a technical allocation prior for responsibility design.</p>
+<hr />
+<h2 id="index-terms">Index Terms</h2>
+<p>Automated driving (L3/L4); cyber-physical systems; human-in-the-loop; takeover request; transition demand; minimum-risk maneuver (MRM); situational awareness; meaningful human control; responsibility allocation; user-in-charge.</p>
+<hr />
+<h2 id="page-word-budget-single-author-ieee-double-column">Page / Word Budget (single-author, IEEE double-column)</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th style="text-align: right;">Target words</th>
+<th style="text-align: right;">Target pages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="sec-ref">§I</span> Introduction</td>
+<td style="text-align: right;">550</td>
+<td style="text-align: right;">0.75</td>
+</tr>
+<tr>
+<td><span class="sec-ref">§II</span> Capability-Bounded Handoff</td>
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">1.50</td>
+</tr>
+<tr>
+<td><span class="sec-ref">§III</span> Why Emergency Takeover Fails</td>
+<td style="text-align: right;">1300</td>
+<td style="text-align: right;">2.00</td>
+</tr>
+<tr>
+<td><span class="sec-ref">§IV</span> Distributed CPS Stack</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">1.25</td>
+</tr>
+<tr>
+<td><span class="sec-ref">§V</span> AGV Comparison</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">0.75</td>
+</tr>
+<tr>
+<td><span class="sec-ref">§VI</span> Responsibility Allocation</td>
+<td style="text-align: right;">650</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr>
+<td><span class="sec-ref">§VII</span> Human Roles</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">0.75</td>
+</tr>
+<tr>
+<td><span class="sec-ref">§VIII</span> Conclusion</td>
+<td style="text-align: right;">350</td>
+<td style="text-align: right;">0.50</td>
+</tr>
+<tr>
+<td><strong>Total (body)</strong></td>
+<td style="text-align: right;"><strong>5650</strong></td>
+<td style="text-align: right;"><strong>~8.5</strong></td>
+</tr>
+<tr>
+<td>References</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">~0.5–1.0</td>
+</tr>
+</tbody>
+</table></div></section><section id="01_introduction" class="paper-section">  <header class="section-header">    <h1 class="section-file">01_introduction.md</h1>    <span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span>  </header>  <div class="section-body"><h2 id="i-introduction">I. Introduction</h2>
+<p>Passenger automated driving is first a cyber-physical system design problem, and those design choices shape later legal responsibility. Under SAE J3016 <span class="ref-token">[R01]</span>, L3 automation expects a <em>fallback-ready user</em> who can take back the dynamic driving task (DDT) when the system requests help; L4 automation expects the <em>system itself</em> to execute fallback within its operational design domain (ODD). In practice, neither label names a single agent who can act, who can know what is happening, and who should be held accountable when handoff fails. The in-vehicle human, the on-vehicle ADS, the fleet operator, the remote supervisor, and the update and map services each hold part of the control loop and part of the scene picture at the moment of failure.</p>
+<p>Humans should remain in the loop, but not as reflex safety nets. Their defensible roles are deliberate: <strong>authority granter</strong> (setting the scope of automated operation), <strong>exception adjudicator</strong> (making non-critical semantic judgements when time allows), and <strong>forensic witness</strong> (cooperating with post-incident reconstruction). Emergency physical takeover remains possible, but only as a <em>conditional</em> transfer of responsibility. That transfer is gated by three operational conditions developed in <span class="sec-ref">§II</span> and visualized in Fig. 1: sufficient <strong>Time-to-Takeover (TTT)</strong>, successful <strong>Situational-Awareness Transfer (SAT)</strong>, and <strong>Control Feasibility (CF)</strong> — a human action that can materially improve the outcome. The same triad applies across levels, with different typical triggers: L3 <strong>takeover requests</strong> under transition-demand regimes such as UNECE R157 <span class="ref-token">[R07]</span>; L4 <strong>remote assistance</strong>, <strong>degraded-ODD exits</strong>, <strong>user-in-charge (UiC)</strong> moments, <strong>post-MRM overrides</strong>, and other ambiguous fallback boundaries where the system, not the driver, is nominally responsible for fallback.</p>
+<p>Recent public records show the same fragmentation without carrying the engineering argument by themselves. NHTSA opened a fleet-level Tesla FSD investigation (PE25012) over traffic-rule violations while the system retained control <span class="ref-token">[R52]</span>; Waymo remediated a school-bus stop-arm reasoning defect across its driverless fleet by OTA update alone (25E084) <span class="ref-token">[R53]</span>; and <em>Benavides v. Tesla</em> apportioned fault between manufacturer and supervising driver rather than treating the case as purely driver error or purely product defect <span class="ref-token">[R54]</span>. Control, knowledge, repair, and liability were distributed before any courtroom allocation began.</p>
+<p>This paper makes three contributions. First, it formulates emergency handoff as a <strong>capability-bounded responsibility-transfer problem</strong> rather than a default safety mechanism. Second, it defines <strong>TTT/SAT/CF</strong> as operational predicates that connect human factors, MRM feasibility, CPS timing constraints, and forensic auditability. Third, it proposes <strong>robust minimum-margin attribution (RMMA)</strong> as a margin-based technical allocation prior: a safety-case evidence structure that can support legal responsibility design without pretending to be a damages formula.</p>
+<p>The domain is L3/L4 <em>passenger</em> road vehicles in open, adversarial traffic. Closed-domain AGVs and mining haulers appear in <span class="sec-ref">§V</span> to separate transferable organizational primitives from non-transferable fallback architecture <span class="ref-token">[R43]</span>, <span class="ref-token">[R51]</span>. Engineering limits on handoff draw on human-factors takeover studies, MRM standards <span class="ref-token">[R04]</span>, and transition-demand rules <span class="ref-token">[R07]</span>; accountability mapping draws on U.S. federal and California AV practice <span class="ref-token">[R10]</span>, <span class="ref-token">[R11]</span> and the U.K. Automated Vehicles Act 2024 <span class="ref-token">[R12]</span>, <span class="ref-token">[R37]</span>.</p>
+<p>That order matters: criteria come before failure analysis, and failure analysis before responsibility allocation.</p></div></section><section id="02_criteria" class="paper-section">  <header class="section-header">    <h1 class="section-file">02_criteria.md</h1>    <span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span>  </header>  <div class="section-body"><h2 id="ii-capability-bounded-handoff">II. Capability-Bounded Handoff</h2>
+<p>Responsibility should move to a human only when three operational conditions hold at the trigger instant $t_0$: <strong>time-to-takeover (TTT)</strong>, <strong>situational-awareness transfer (SAT)</strong>, and <strong>control feasibility (CF)</strong>. The trigger may be an L3 takeover request <span class="ref-token">[R07]</span> or an L4 escalation such as remote assistance, degraded-ODD exit, user-in-charge activation, or a post-MRM boundary <span class="ref-token">[R12]</span>. Let $\Delta t \triangleq t^*-t_0$ be the lead time before human action can no longer change the outcome, and let $D$ and $S$ denote the inferred driver state and scenario class. Section VI reuses these predicates as signed margins for audit and allocation.</p>
+<p>Fallback responsibility may transfer only under their conjunction:</p>
+<p>$$\mathrm{Legit}(t_0) \triangleq \mathrm{TTT}(t_0) \land \mathrm{SAT}(t_0) \land \mathrm{CF}(t_0). \tag{1}$$</p>
+<p>If $\neg\mathrm{Legit}(t_0)$, fallback responsibility remains with the system-side agents mapped in <span class="sec-ref">§IV</span> and allocated in <span class="sec-ref">§VI</span>. Fig. 1 shows the same test on a TOR timeline.</p>
+<figure style="text-align:center; margin:1.6em 0 0.6em;">
+<img src="figures/fig03.png" alt="Capability-bounded handoff gate at TOR onset: timeline and sequential TTT, SAT, CF checks" style="max-width:100%; height:auto;"/>
+</figure>
+
+<p><em>Fig. 1. Capability-bounded handoff gate at $t_0$. A failed TTT, SAT, or CF check leaves DDT fallback with the system; when CF fails, $u^* = u_M$ (Rule 3). All three pass yields $\mathrm{Legit}(t_0)$.</em></p>
+<h3 id="iia-operational-predicates">II.A. Operational Predicates</h3>
+<p>Each predicate has a road-level meaning and a log-level proxy.</p>
+<p><strong>Time-to-Takeover (TTT).</strong> TTT asks whether the driver has enough lead time to regain informed control before $t^*$. Takeover latency $L(D,S)$ is random; $L_q(D,S)$ is the deployment-specified conservative quantile for the observed driver state and scenario, with higher $q$ under fatigue, adverse weather, low-confidence sensing, or unfamiliar geometry <span class="ref-token">[R19]</span>, <span class="ref-token">[R21]</span>. The margin also includes MRM and platform timing-interface slack:
+$
+\delta_M=\delta_{\mathrm{dyn}}+\delta_{\mathrm{net}}+\delta_{\mathrm{sched}}+\delta_{\mathrm{sync}}+\delta_{\mathrm{act}}+\delta_{\mathrm{log}}.
+$
+These terms cover vehicle dynamics, CAN/Ethernet delay, RTOS jitter, clock error, actuation latency, and fail-safe log commit time. Empirical studies motivate conservative rather than median takeover budgets <span class="ref-token">[R18]</span>, <span class="ref-token">[R20]</span>, <span class="ref-token">[R23]</span>.</p>
+<p><strong>Situational-Awareness Transfer (SAT).</strong> SAT asks whether the ADS has evidenced the scene content the driver needs before authority transfer, not merely displayed a warning. Checklist $\mathcal{I}$ covers object list, relevant-agent trajectories, ADS rationale and confidence, and the current ODD violation; $\mathrm{Del}_i(t)$ marks confirmed delivery through display plus gaze, acknowledgement, or response evidence. $\tau_{\mathrm{SAT}}$ is the first time all items are confirmed <span class="ref-token">[R14]</span>, <span class="ref-token">[R23]</span>, <span class="ref-token">[R25]</span>.</p>
+<p><strong>Control Feasibility (CF).</strong> CF asks whether a human-reachable action can materially improve expected outcome relative to the system's best MRM <span class="ref-token">[R38]</span>. $\mathcal{U}_H(t_0)$ contains actions feasible under lateral acceleration, friction, yaw-rate, and road-envelope constraints; $u_M$ is the system MRM; $J(u)$ is expected severity risk; and $\epsilon>0$ excludes noise-level differences. Banks <em>et al.</em> <span class="ref-token">[R24]</span> illustrate the failure mode: driver input may increase risk when the feasible human action set is worse than the MRM.</p>
+<p>The resulting tests are:</p>
+<p>$$\begin{aligned}
+\mathrm{TTT}(t_0) &\triangleq \Delta t \geq L_q(D,S) + \delta_M, \\
+\tau_{\mathrm{SAT}} &\triangleq \inf\{t \geq t_0 : \forall i,\, \mathrm{Del}_i(t)=1\}, \\
+\mathrm{SAT}(t_0) &\triangleq \tau_{\mathrm{SAT}} \leq t_0 + L_q(D,S), \\
+\mathrm{CF}(t_0) &\triangleq \exists u \in \mathcal{U}_H(t_0): J(u) < J(u_M) - \epsilon.
+\end{aligned} \tag{2–5}$$</p>
+<h3 id="iib-decision-rules">II.B. Decision Rules</h3>
+<p>Equations (2)–(5) imply three operating rules. First, responsibility transfer is legitimate only if $\mathrm{Legit}(t_0)$ holds. Otherwise the system retains DDT fallback and must execute MRM or remain engaged with the accountable system-side agent. Tesla FSD PE25012 <span class="ref-token">[R52]</span>, where the system initiated a traffic-rule violation while retaining control and $\Delta t\approx0$, is a TTT failure rather than a human handoff.</p>
+<p>Second, authority cannot precede awareness. Let $t_h$ be the instant steering, throttle, or brake authority is granted; control may transfer only if $t_h \geq \tau_{\mathrm{SAT}}$. Earlier authority transfer is actuation handoff without responsibility transfer <span class="ref-token">[R23]</span>.</p>
+<p>Third, CF gates the fallback choice. When CF holds, the system may defer to human input; when CF fails, it must execute its MRM regardless of TOR status:</p>
+<p>$$u^* \triangleq \begin{cases} \arg\min_{u \in \mathcal{U}_H(t_0)} J(u), & \mathrm{CF}(t_0), \\ u_M, & \neg\mathrm{CF}(t_0). \end{cases} \tag{6}$$</p>
+<p>The forensic obligation is separate: whether transfer is valid or not, the EDR, DSSAD, HMI, DMS, and planner-intent records must reconstruct (2)–(6). Section VI converts this audit duty into an evidence-completeness margin.</p>
+<h3 id="iic-auditability">II.C. Auditability</h3>
+<p>The gate can be embedded in ISO 21448 SOTIF triggers <span class="ref-token">[R03]</span>, UL 4600 claim–argument–evidence <span class="ref-token">[R06]</span>, ISO 26262 safety cases <span class="ref-token">[R02]</span>, and ISO 34502 scenario validation <span class="ref-token">[R05]</span>. Post-incident, $\Delta t$, $L_q$, $\tau_{\mathrm{SAT}}$, $\mathcal{U}_H$, and $J(\cdot)$ should be reconstructible from EDR, DSSAD, HMI, DMS, vehicle-dynamics, and planner records <span class="ref-token">[R07]</span>, <span class="ref-token">[R10]</span>, <span class="ref-token">[R28]</span>. Following Realising-MHC <span class="ref-token">[R28]</span>, auditability is not an after-the-fact convenience: a handoff is legitimate only if it can be audited as legitimate.</p>
+<!-- end of <span class="sec-ref">§II</span> --></div></section><section id="03_engineering" class="paper-section">  <header class="section-header">    <h1 class="section-file">03_engineering.md</h1>    <span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span>  </header>  <div class="section-body"><h2 id="iii-why-emergency-takeover-fails">III. Why Emergency Takeover Fails</h2>
+<p>The <span class="sec-ref">§II</span> gate fails in predictable regimes. Emergency takeover assumes enough time to re-engage, road geometry that permits a fallback maneuver, and a driver who stays responsive through long automation intervals. Under L3/L4 passenger operation, these assumptions often fail together. L3 exposes the problem through takeover requests and transition-demand budgets <span class="ref-token">[R07]</span>; L4 surfaces the same limits at degraded-ODD exits, remote-assistance escalations, UiC moments, and post-MRM boundaries.</p>
+<hr />
+<h3 id="iiia-cognitive-time-budget">III.A. Cognitive Time Budget</h3>
+<p>The 10-second minimum transition demand of UNECE Regulation 157 <span class="ref-token">[R07]</span> brackets motor recovery, not informed recovery. Merat <em>et al.</em> found that lane keeping began to stabilize around 10 seconds after disengagement and required 35 to 40 seconds for full lateral stability <span class="ref-token">[R18]</span>. In public-road data, Pipkorn, Dozza and Tivesten observed that the first saccade after a takeover request went to the instrument cluster, and forward-road attention did not return to manual baseline for about 15 seconds <span class="ref-token">[R23]</span>. A nominal 10-second budget therefore reaches, at best, the onset of control.</p>
+<p>The right tail matters more than the median. Zhang <em>et al.</em> aggregated 129 takeover studies and found faster takeovers mainly in favorable cases: low urgency, no visual distraction, prior takeover experience, and non-visual alerts <span class="ref-token">[R21]</span>. Fatigue and automation duration shift the distribution in the opposite direction <span class="ref-token">[R20]</span>, while planned-handoff studies report longer times than much of the simulator literature <span class="ref-token">[R19]</span>. Lu, Coster and de Winter further show that visual layout awareness can recover in 7 to 12 seconds, but relative-speed judgment may remain unsaturated at 20 seconds <span class="ref-token">[R25]</span>. Thus TTT and SAT are coupled: a window that permits reflexive braking may still fail maneuver selection.</p>
+<hr />
+<h3 id="iiib-mrm-and-geometry">III.B. MRM and Geometry</h3>
+<p>A feasible maneuver depends on road geometry at $t_0$. ISO 23793-1 distinguishes straight stop, in-lane stop, and road-shoulder stop MRMs, each conditional on a geometric envelope <span class="ref-token">[R04]</span>. UNECE R157 requires an MRM after failed transition but does not require proof that any class is feasible at that instant <span class="ref-token">[R07]</span>. The result is a CF gap: a takeover request can be formally valid in process while no human-reachable maneuver improves on the system MRM.</p>
+<p>The cases that drive residual handoff are exactly those where the MRM set shrinks. Gore areas remove shoulder and in-lane envelopes near the attenuator, as in the 2018 Mountain View Tesla crash <span class="ref-token">[R30]</span>. Tunnel mouths remove shoulders just as sensor confidence degrades. Construction zones invalidate static lane models and become SOTIF triggering conditions <span class="ref-token">[R03]</span>. Table I keeps only the controlling geometry logic; admissibility remains a per-instant test over lateral envelope {a<sub>y</sub>, μ, ψ̇} and clearance forecast <span class="ref-token">[R38]</span>.</p>
+<p><strong>Tab. I — Geometry-driven MRM feasibility.</strong> A compact map from road geometry to the CF failure mode.</p>
+<table>
+<thead>
+<tr>
+<th>Road geometry class</th>
+<th>MRM effect</th>
+<th>CF implication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Highway merge / diverge (gore)</td>
+<td>Straight, in-lane, and shoulder stop can all become infeasible near the gore apex <span class="ref-token">[R30]</span></td>
+<td>Human takeover may add authority without a better action</td>
+</tr>
+<tr>
+<td>Tunnel / narrow shoulder boundary</td>
+<td>Shoulder-stop class disappears while perception confidence may fall</td>
+<td>MRM choice must be vehicle-side unless CF is proven</td>
+</tr>
+<tr>
+<td>Construction or lane-shift zone</td>
+<td>Static lane model and clearance forecast can be invalid <span class="ref-token">[R03]</span></td>
+<td>Feasible set $\mathcal{U}_H(t_0)$ must be reconstructed from logs</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="iiic-long-tail-paradox">III.C. Long-Tail Paradox</h3>
+<p>As automation absorbs routine driving, Bainbridge's <em>Ironies of Automation</em> <span class="ref-token">[R16]</span> leave the human with residual exceptions that are rare, opaque, and least practised. TTT, SAT, and CF deteriorate together: out-of-the-loop time grows <span class="ref-token">[R15]</span>, <span class="ref-token">[R20]</span>, SA recovery shrinks <span class="ref-token">[R23]</span>, <span class="ref-token">[R25]</span>, and the MRM envelope degrades on the same surviving cases <span class="ref-token">[R04]</span>, <span class="ref-token">[R07]</span>. NHTSA PE25012 <span class="ref-token">[R52]</span> and Waymo 25E084 <span class="ref-token">[R53]</span> illustrate the two tails: common-case supervisor lag and exceptional fleet-level reasoning defects invisible from the cabin. Koopman's heavy-tailed risk framing explains why mileage aggregates cannot resolve this distributional problem <span class="ref-token">[R39]</span>.</p>
+<p>Fig. 2 summarizes the paradox. Handoff requests become rarer as capability grows, but conditional human reliability on the surviving cases falls faster. A regime reliable on routine scenarios and unreliable on the exceptions automation cannot handle is not a safety net; it is a responsibility-transfer fiction. Section IV identifies which distributed CPS layers control those failed channels, and Section VI converts the same criteria into a responsibility-allocation model.</p>
+<figure style="text-align:center; margin:1.6em 0 1em;">
+<img src="figures/fig01.png" alt="The long-tail paradox of automation" style="max-width:80%; height:auto;"/>
+</figure>
+
+<p><em>Fig. 2. The long-tail paradox of automation: handoff request rate (deep-blue) versus conditional human-takeover reliability (crimson) as ADS capability matures. The amber span marks the responsibility-gap regime in <span class="sec-ref">§III.C</span>. Qualitative schematic; axes unitless.</em></p>
+<hr />
+<!-- end of <span class="sec-ref">§III</span> --></div></section><section id="04_distributed_cps" class="paper-section">  <header class="section-header">    <h1 class="section-file">04_distributed_cps.md</h1>    <span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span>  </header>  <div class="section-body"><h2 id="iv-distributed-cps-stack">IV. Distributed CPS Stack</h2>
+<p>Modern L4 driving is not a single-controller system. It is a federation of partially trusted, partially observable agents, each holding a fraction of control authority and evidence access at the moment of failure. The point of this section is narrow: to identify the channels that later become actor weights in <span class="sec-ref">§VI</span>.</p>
+<hr />
+<h3 id="iva-stack-architecture">IV.A. Stack Architecture</h3>
+<p>A 2025 L3/L4 passenger AV is the runtime composition of at least seven CPS layers: physical actuators and ECUs; on-vehicle ADS perception, prediction, and planning; foundation-model or vision-language planners for long-tail scene reasoning <span class="ref-token">[R40]</span>, <span class="ref-token">[R41]</span>, <span class="ref-token">[R50]</span>; over-the-air update channels <span class="ref-token">[R32]</span>; off-board HD-map and V2X infrastructure <span class="ref-token">[R45]</span>, <span class="ref-token">[R50]</span>; cloud-side remote or fleet operations <span class="ref-token">[R43]</span>, <span class="ref-token">[R44]</span>; and the supervisory ODD-policy and cybersecurity envelope <span class="ref-token">[R42]</span>.</p>
+<p>These layers communicate through asynchronous timing interfaces rather than one global clock. CAN/Ethernet message delay, RTOS task jitter, clock drift, stale map/V2X state, and cloud-vehicle round-trip latency matter here for one reason: they consume the TTT/SAT budget in <span class="sec-ref">§II</span> and help identify which layer controlled the failed channel in <span class="sec-ref">§VI</span>.</p>
+<p>Each layer adds a failure mode the others may not detect and a candidate accountable agent the others cannot substitute for. Waymo 25E084 illustrates a planner-layer reasoning conflict <span class="ref-token">[R53]</span>; Tesla FSD 23V-085 illustrates an OTA correction path where detection and repair sat above the driver's seat <span class="ref-token">[R32]</span>. Fig. 3 maps the stack layers to their characteristic failure modes and candidate accountable agents.</p>
+<figure style="text-align:center; margin:1.6em 0 1em;">
+<img src="figures/fig02.png" alt="Seven-layer CPS stack of an L4 passenger AV" style="max-width:62%; height:auto;"/>
+</figure>
+
+<p><em>Fig. 3. Seven-layer CPS stack of an L3/L4 passenger AV. Each row pairs the layer with its characteristic failure mode and the candidate accountable agent. Layer (g) is the cross-cutting governance envelope.</em></p>
+<hr />
+<h3 id="ivb-accountability-vocabularies">IV.B. Accountability Vocabularies</h3>
+<p>The legal vocabularies only partially match this architecture. U.S. practice names ADS Developers, manufacturers, fleet operators, permit holders, and remote operators through NHTSA, AV STEP, California rules, and recall dockets <span class="ref-token">[R09]</span>-<span class="ref-token">[R11]</span>, <span class="ref-token">[R32]</span>, <span class="ref-token">[R52]</span>, <span class="ref-token">[R53]</span>. The U.K. Automated Vehicles Act 2024 names the ASDE, NUiC operator, and UiC, with in-use regulatory monitoring <span class="ref-token">[R12]</span>, <span class="ref-token">[R37]</span>. These categories are useful for assigning actors to channels, but they do not cleanly name foundation-model providers, OTA pipelines, or HD-map/V2X infrastructure. That mismatch is exactly why <span class="sec-ref">§VI</span> uses a predeclared actor-channel map $W$ rather than a binary driver-versus-manufacturer label. <em>Benavides v. Tesla</em> shows the legal consequence: courts may apportion fault when the available categories cannot absorb the full technical record <span class="ref-token">[R54]</span>.</p>
+<hr />
+<h3 id="ivc-architectural-responsibility-failure">IV.C. Architectural Responsibility Failure</h3>
+<p>When <span class="sec-ref">§III</span>'s time-and-geometry limits meet this multi-agent stack, fallback responsibility cannot be reduced to the vehicle or the driver alone. Authority, timing budget, and evidence are split across components that do not observe the same state at the same time. Santoni de Sio and Mecacci's four-gap account of AI responsibility frames the governance problem <span class="ref-token">[R27]</span>; Realising-MHC adds the engineering requirement that tracking and tracing be designed into the ADS stack before deployment <span class="ref-token">[R28]</span>. The NTSB Tempe Uber report is the early stacked example: perception, planner, supervisor, and regulator each contributed; none alone was sufficient <span class="ref-token">[R29]</span>. The L4 handoff is therefore not a clean transfer from system to human. It is the moment when already-distributed responsibility becomes legally visible.</p>
+<hr />
+<!-- end of <span class="sec-ref">§IV</span> --></div></section><section id="05_agv" class="paper-section">  <header class="section-header">    <h1 class="section-file">05_agv.md</h1>    <span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span>  </header>  <div class="section-body"><h2 id="v-agv-comparison">V. AGV Comparison</h2>
+<p>Container-terminal AGVs and mining autonomous haulers are a bounded analogue, not a direct passenger-road template. Their value is to show how mature autonomous operations separate supervisory human input from emergency fallback.</p>
+<hr />
+<p>Mining autonomous haulage has operated commercially for more than seventeen years and moved more than $10^9$ tons of material across major fleets <span class="ref-token">[R51]</span>. Container-terminal AGVs operate at more than forty deepwater terminals, including Rotterdam's Maasvlakte II, and are treated in operations-research literature as structured, schedulable CPSs <span class="ref-token">[R46]</span>, <span class="ref-token">[R47]</span>, <span class="ref-token">[R49]</span>. Across these deployments, the recurring governance pattern is not real-time human rescue. It is layered exception escalation: machine-side default, on-site coordinator, remote operator, field crew, and logged release or route decisions under bounded authority <span class="ref-token">[R43]</span>, <span class="ref-token">[R44]</span>, <span class="ref-token">[R48]</span>.</p>
+<p>The transfer to passenger AVs is therefore organizational rather than architectural. AGVs benefit from fenced or semi-closed ODDs, separated traffic, instrumented routes, low-speed or stopped exception states, and employment contracts that define operator authority. Passenger AVs face open traffic, occupants with legal interests, third-party road users, and kinetic states where in-lane stopping can itself create risk. Direct highway teleoperation also requires a control loop that public cellular networks cannot guarantee under packet loss; the U.K. Law Commission treats remote driving as a legally and technically fragile public-road fallback <span class="ref-token">[R13]</span>.</p>
+<p>The useful lesson for <span class="sec-ref">§VI</span> is measurement discipline. Authority boundaries, timing interfaces, remote interventions, and exception logs must be defined before deployment so that post-incident allocation is based on recorded margins rather than role labels. Emergency DDT fallback remains vehicle-side unless the <span class="sec-ref">§II</span> TTT/SAT/CF gate shows that human transfer is actually dischargeable.</p>
+<hr />
+<!-- end of <span class="sec-ref">§V</span> --></div></section><section id="06_responsibility" class="paper-section">  <header class="section-header">    <h1 class="section-file">06_responsibility.md</h1>    <span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span>  </header>  <div class="section-body"><h2 id="vi-responsibility-allocation">VI. Responsibility Allocation</h2>
+<p>Responsibility allocation should be computed from the same operational quantities that make a handoff valid. The TTT/SAT/CF gate in <span class="sec-ref">§II</span> supplies the inputs; the allocation problem asks how far each condition was from satisfaction and which system actor controlled the failed channel. The resulting contribution is a <strong>robust minimum-margin attribution (RMMA)</strong> model. RMMA is the audit-layer extension of the <span class="sec-ref">§II</span> gate: not a court damages formula, but a safety-case evidence structure and post-incident diagnostic prior that can inform responsibility design.</p>
+<p>The model has two outputs. The first is a binary transfer-validity result: did the handoff satisfy time, awareness, control, and evidence requirements under the conservative quantile used in <span class="sec-ref">§II</span>? The second is an allocation vector over system-side actors when transfer is invalid. A human may still be responsible for post-transfer conduct after a valid handoff, but a failed margin prevents the human from serving as a residual emergency actuator.</p>
+<h3 id="via-capability-margin-state">VI.A. Capability-Margin State</h3>
+<p>Let $q$ be the takeover-latency quantile selected in <span class="sec-ref">§II</span>, and let $E \in [0,1]$ denote reconstruction completeness. The buffer $\delta_M$ carries the platform timing-interface terms introduced in <span class="sec-ref">§II</span>, so network delay, scheduling jitter, clock drift, actuation latency, and log-commit delay enter RMMA through $M_T$ rather than through a separate legal rule. $E$ is not an average quality score: it is the minimum completeness over critical evidence channels $\mathcal{K}$, so a missing DSSAD, HMI, DMS, planner, OTA, or remote-operation record cannot be hidden by strong evidence elsewhere. With $e_k \in [0,1]$ for channel $k$,</p>
+<p>$$
+\begin{aligned}
+M_T &= \Delta t - \bigl(L_q(D,S)+\delta_M\bigr),\\
+M_S &= t_0 + L_q(D,S) - \tau_{\mathrm{SAT}},\\
+M_C &= \max_{u\in\mathcal{U}_H(t_0)}\bigl[J(u_M)-J(u)\bigr]-\epsilon,\\
+M_E &= E-E_{\min},\qquad E=\min_{k\in\mathcal{K}} e_k .
+\end{aligned}
+\tag{7}
+$$</p>
+<p>$M_T$, $M_S$, and $M_C$ are the signed time, awareness, and control margins induced by <span class="sec-ref">§II</span>. $M_E$ adds an evidence margin: even a physically valid transfer cannot be asserted if the party controlling the relevant logs cannot reconstruct it. RMMA assumes fail-safe logging: critical records are locally buffered, tamper-evident, and stamped against a monotonic clock before cloud upload. If DSSAD, HMI, DMS, planner, OTA, or remote-operation data are missing because of crash damage, network partition, failed upload, or Byzantine storage behavior, the affected channel is set to $e_k=0$ unless an independent redundant record verifies it. The negative $M_E$ is then attributed through $W$ to the actor controlling that communication or storage channel, not to the human occupant by default. For cross-channel comparison, each physical margin can be normalized by a scenario-scale denominator $s_j$ to obtain $\tilde{M}_j=M_j/s_j$; the sign determines validity, while magnitude determines failure severity.</p>
+<p>Transfer validity is then a robust minimum test:</p>
+<p>$$
+V(t_0)=\mathbf{1}\left[\min\{\tilde{M}_T,\tilde{M}_S,\tilde{M}_C,M_E\}\geq 0\right].
+\tag{8}
+$$</p>
+<p>The minimum operator is deliberate. A long lead time cannot compensate for absent situational awareness; complete HMI logs cannot compensate for an empty maneuver set. RMMA's novelty is the composition of four choices that are usually treated separately: signed safety margins, non-compensatory validity, evidence completeness as a first-class margin, and predeclared actor-channel weights.</p>
+<p><strong>Tab. II — Capability-margin variables for responsibility allocation.</strong> The table reports measurable variables rather than legal labels; the accountable locus is the actor that controlled the failed channel before the trigger.</p>
+<table>
+<thead>
+<tr>
+<th>Model term</th>
+<th>Quantitative test</th>
+<th>Robustness role</th>
+<th>Observable evidence</th>
+<th>Controlled locus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time margin $M_T$</td>
+<td>$M_T \ge 0$</td>
+<td>Uses conservative $L_q$ and platform timing-interface slack rather than mean reaction time</td>
+<td>TOR timestamp, TTC, ODD-exit time, planner horizon, driver-state estimate, network/scheduler timestamps, clock-sync record</td>
+<td>Perception, prediction, planning, ODD policy, timing architecture</td>
+</tr>
+<tr>
+<td>Awareness margin $M_S$</td>
+<td>$M_S \ge 0$</td>
+<td>Requires confirmed delivery, not display-only warning</td>
+<td>HMI sequence, gaze, acknowledgement, object/rationale/confidence delivery</td>
+<td>HMI, driver monitoring, ADS explanation layer</td>
+</tr>
+<tr>
+<td>Control margin $M_C$</td>
+<td>$M_C \ge 0$</td>
+<td>Tests feasible action set against MRM, not symbolic authority</td>
+<td>MRM trace, candidate trajectories, RSS envelope <span class="ref-token">[R38]</span>, actuation limits, road geometry</td>
+<td>Fallback planner, ASDE, fleet safety policy</td>
+</tr>
+<tr>
+<td>Evidence margin $M_E$</td>
+<td>$E \ge E_{\min}$</td>
+<td>Uses minimum channel completeness; missing critical logs fail the claim</td>
+<td>DSSAD, EDR, HMI, DMS, planner-intent, OTA, remote-operation records</td>
+<td>Party controlling the missing or degraded evidence</td>
+</tr>
+<tr>
+<td>Attribution vector $A$</td>
+<td>$A_a \propto W_a\Phi$</td>
+<td>Weights must be predeclared in the safety case</td>
+<td>Stack ownership map, update history, remote-operation logs, infrastructure dependency</td>
+<td>ADS developer, ASDE, fleet operator, OTA/cyber owner, infrastructure provider</td>
+</tr>
+</tbody>
+</table>
+<h3 id="vib-allocation-function">VI.B. Allocation Function</h3>
+<p>When $V(t_0)=0$, the severity of each failed channel is</p>
+<p>$$
+\Phi=\left([-\tilde{M}_T]_+,[-\tilde{M}_S]_+,[-\tilde{M}_C]_+,[-M_E]_+\right),
+\tag{9}
+$$</p>
+<p>where $[x]_+=\max(x,0)$. Let $W_{a,j}\in[0,1]$ be the predeclared control weight linking actor $a$ to channel $j$, with $\sum_a W_{a,j}=1$. The system-side allocation score is</p>
+<p>$$
+A_a=\frac{\sum_j W_{a,j}\Phi_j}{\sum_b\sum_j W_{b,j}\Phi_j}.
+\tag{10}
+$$</p>
+<p>Equation (10) makes three commitments. First, failure severity matters: a 12-second awareness deficit should not be treated like a 200-ms logging ambiguity. Second, allocation follows control authority, not proximity to the crash scene. A planner-layer failure, OTA regression, missing remote-operation log, or infrastructure dependency should map to the actor that controlled that channel in <span class="sec-ref">§IV</span>. Third, $W$ must be fixed in the safety case before deployment, consistent with UL 4600's claim–argument–evidence structure <span class="ref-token">[R06]</span>. Otherwise the model would simply formalize post-incident blame shifting.</p>
+<p>Robustness is reported as an interval rather than a single point estimate. Regulators or courts can evaluate $A_a(q,E_{\min},\epsilon)$ over a conservative range, for example $q\in[0.95,0.99]$ and deployment-specific values of $\epsilon$ and $E_{\min}$. If the ranking of responsible system-side actors changes across the interval, the technically honest result is shared system-side responsibility. If all margins are nonnegative, human post-transfer conduct may be evaluated from response latency, control input, and deviation from the safe trajectory, but that inquiry begins only after $V(t_0)=1$.</p>
+<h3 id="vic-tunnel-entry-micro-case">VI.C. Tunnel-Entry Micro-Case</h3>
+<p>To instantiate RMMA, consider a passenger AV approaching a tunnel entrance in heavy rain. The ADS triggers a degraded-ODD handoff at $t_0$ because camera confidence and map alignment fall below threshold just as the shoulder disappears at the portal. A plausible replay shows $\Delta t=5.5$ s to the last useful intervention point, $L_q(D,S)=7.5$ s for the observed driver state and weather class, and $\delta_M=1.0$ s including timing-interface slack; hence $M_T=5.5-(7.5+1.0)=-3.0$ s. The HMI checklist completes at $t_0+6.8$ s, so $M_S=0.7$ s, and the DSSAD/EDR/HMI logs are complete enough to keep $M_E>0$. But the feasible human maneuver set contains no action that improves on the system's in-lane MRM once the shoulder is gone, so $M_C<0$. Equation (8) rejects the transfer because the minimum margin is negative. Equation (10) then starts allocation on the perception/ODD-policy and fallback-planner channels, not on the driver. If the same replay also lacked a planner-intent or DMS record, $M_E$ would add a communication/storage contribution rather than converting the event into presumed human fault.</p>
+<h3 id="vid-replay-validation-and-ablation">VI.D. Replay Validation and Ablation</h3>
+<p>RMMA can be validated through counterfactual replay rather than new human-subject testing. A replay harness takes a logged event, reconstructs $(M_T,M_S,M_C,M_E)$, computes $V(t_0)$ and $A$, then compares the result with four canonical replay cells: valid handoff $(+,+,+,+)$, late trigger $(-,+,+,+)$, infeasible maneuver $(+,+,-,+)$, and missing evidence $(+,+,+,-)$. A well-formed model returns $V=[1,0,0,0]$ on this suite and assigns the dominant failed channel to the actor that controlled it in the predeclared stack map.</p>
+<p>The ablations test whether each RMMA design choice is doing work. A mean-latency ablation replaces $L_q$ with $L_{0.50}$ and should reveal unsafe transfers hidden by right-tail takeover latency. An average-fusion ablation replaces the minimum in (8) with a weighted average and should fail when one negative margin is masked by positive margins elsewhere. A no-evidence ablation removes $M_E$ and should validate transfers that cannot be audited. A post-hoc-weight ablation estimates $W$ after the incident and should expose sensitivity to blame-shifting assumptions. These are functional tests, not empirical crash-rate claims; their purpose is to show that the model rejects precisely the transfers that <span class="sec-ref">§II</span> says are non-dischargeable.</p>
+<h3 id="vie-regulatory-cross-walk">VI.E. Regulatory Cross-Walk</h3>
+<p>In U.S. terms, the margin model converts safety-case duties into a post-incident technical test. AV STEP asks developers and operators to explain how their systems manage safety <span class="ref-token">[R09]</span>; the Standing General Order shows that crash reconstruction already depends on structured incident data <span class="ref-token">[R10]</span>; California's rules make remote-operation roles visible rather than pretending that every relevant actor sits inside the vehicle <span class="ref-token">[R11]</span>. Equation (10) gives those records a use: they estimate margins, evidence completeness, and actor-channel weights.</p>
+<p>In U.K. terms, the same model sharpens the transition-period logic of the Automated Vehicles Act 2024. If a UiC is expected to resume control, the ASDE should be able to show nonnegative $M_T$, $M_S$, $M_C$, and $M_E$, not just a formal demand <span class="ref-token">[R12]</span>, <span class="ref-token">[R37]</span>. The Law Commission's remote-driving advice supplies the boundary condition: remote assistance may be a governance and supervision layer, but it should not be treated as a universal emergency fallback when communications latency, situational awareness, or actuation authority make real-time intervention non-dischargeable <span class="ref-token">[R13]</span>.</p>
+<!-- end of <span class="sec-ref">§VI</span> --></div></section><section id="07_legitimate_role" class="paper-section">  <header class="section-header">    <h1 class="section-file">07_legitimate_role.md</h1>    <span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span>  </header>  <div class="section-body"><h2 id="vii-human-roles">VII. Human Roles</h2>
+<p>A capability-bounded framework narrows rather than erases the in-vehicle human's role. Its conclusion is not that occupants are irrelevant, but that the legitimate human role must be matched to human capability and to the system's evidence interface. The driver or user-in-charge should not be treated as the default actuator of last resort. Human responsibility is defensible when it is slow enough to be informed, bounded enough to be meaningful, and recorded enough to be contested.</p>
+<h3 id="viia-authority-granter">VII.A. Authority Granter</h3>
+<p>The first role is ex ante authority. Before automation runs, the driver or user-in-charge can consent to a specific scope of operation: ODD class, OTA-update acceptance, data-collection permissions, and remote-operator intervention rules. That act is legally significant but under-specified in U.S. deployment practice. A defensible HMI should therefore do more than present a generic "agree" button. It should expose a scope-of-authority control, persist a tamper-evident consent log, and bind consent to the OTA and data terms that can later change the vehicle's behavior.</p>
+<p>This is the human role most compatible with meaningful human control. The decision occurs before the emergency clock starts; it can be explained, refused, and audited. It also fits the U.K. AV Act 2024 user-in-charge framing <span class="ref-token">[R12]</span>, the Realising-MHC reasons-responsiveness condition <span class="ref-token">[R28]</span>, and California's permit-holder structure <span class="ref-token">[R11]</span>.</p>
+<h3 id="viib-exception-adjudicator">VII.B. Exception Adjudicator</h3>
+<p>The second role is bounded semantic adjudication. Human judgment is most defensible in non-critical semantic cases rather than crash-time physical takeovers: a construction worker gives an ambiguous hand signal; a cyclist on the shoulder appears likely to merge; the mapped destination is blocked but the entrance is visible. These are not millisecond steering problems. They are permission, interpretation, and value-selection problems.</p>
+<p>A VLM-mediated prompt can operationalize that role if it is constrained <span class="ref-token">[R40]</span>, <span class="ref-token">[R41]</span>. The system should surface a captioned scene, confidence state, and a small set of bounded options within a non-critical time budget. The user's selection is then logged as an adjudication event. If the user declines, cannot understand the prompt, or the time budget is too short, the system should fall back to MRM or remote high-level guidance rather than direct remote driving <span class="ref-token">[R44]</span>. Moral Machine results <span class="ref-token">[R33]</span> and trolley-style AV ethics debates <span class="ref-token">[R34]</span>-<span class="ref-token">[R36]</span> caution against placing moral burden at crash time. The design lesson is to move value-sensitive human input earlier, slower, and into auditable interfaces.</p>
+<h3 id="viic-forensic-witness">VII.C. Forensic Witness</h3>
+<p>The third role is post-incident evidence participation. A human can testify, authorize release of in-cabin records, and contest automated reconstructions. That role complements, rather than substitutes for, the EDR/DSSAD-grounded reconstructibility framework of <span class="sec-ref">§II.C</span> and the evidence margin in <span class="sec-ref">§VI</span>. If system logs are missing, ambiguous, or controlled by the same actor whose conduct is under review, the occupant's practical ability to challenge the reconstruction becomes part of accountability design.</p>
+<p>A concrete interface would surface a post-event trip summary after any DSSAD-logged incident, show what records exist, and allow consented sharing with NHTSA, California DMV, insurance, or counsel. NHTSA SGO data duties <span class="ref-token">[R10]</span>, UL 4600 evidence structure <span class="ref-token">[R06]</span>, ISO 26262 audit trails <span class="ref-token">[R02]</span>, Realising-MHC tracing <span class="ref-token">[R28]</span>, and Banks <em>et al.</em>'s Tesla-crash PCM forensic example <span class="ref-token">[R24]</span> all support this evidentiary role. The person is not a residual fault absorber. They are a rights-bearing, contestable endpoint in the accountability chain.</p>
+<!-- end of <span class="sec-ref">§VII</span> --></div></section><section id="08_limitations_conclusion" class="paper-section">  <header class="section-header">    <h1 class="section-file">08_limitations_conclusion.md</h1>    <span class="status-pill" style="background:#dcfce7;color:#16a34a;border-color:#16a34a;">DRAFT</span>  </header>  <div class="section-body"><h2 id="viii-conclusion">VIII. Conclusion</h2>
+<h3 id="viiia-limitations">VIII.A. Limitations</h3>
+<p>This paper is a design and accountability argument, not a crash-rate study. Its empirical base is a single-author secondary synthesis; no new human-subject experiment or real-world crash replay dataset is reported, and the conclusions inherit the statistical limits of the cited takeover literature, especially the right-tail underrepresentation flagged by Eriksson and Stanton <span class="ref-token">[R19]</span>. The RMMA replay suite is functional and diagnostic: it tests whether the model rejects constructed invalid transfers and whether ablations break the intended logic. It should not be read as estimating real deployment risk.</p>
+<p>The regulatory base is also intentionally narrow. U.S. and U.K. frameworks are modeled because they expose different responsibility vocabularies, while the EU AI Act, EU type approval beyond UNECE anchors, and PRC intelligent-connected-vehicle rules remain outside scope. Foundation-model behavior is non-stationary: DriveVLM, DriveLM, and V2X-VLM <span class="ref-token">[R40]</span>, <span class="ref-token">[R41]</span>, <span class="ref-token">[R50]</span> are 2024-2025 systems, and their dominant failure modes may not match deployment-scale failure modes beyond 2026. Finally, the TTT/SAT/CF triad is defended as necessary for legitimate responsibility transfer, not sufficient. Coercion, misleading marketing, unequal access to evidence, and jurisdiction-specific duties may still defeat responsibility transfer even when the engineering gate passes.</p>
+<h3 id="viiib-open-questions">VIII.B. Open Questions</h3>
+<p>Three open questions follow. First, SAT becomes harder when model-generated rationales enter the HMI. If an in-the-loop VLM hallucinates a plausible explanation and the HMI faithfully relays it, the driver's reliance may not be informed in the <span class="sec-ref">§II</span> sense even though the display record is complete. Second, RMMA requires a predeclared actor-channel map $W$, but real supply chains may resist stable weights when OTA updates, map providers, remote operators, and foundation-model vendors change over time. Third, evidence rights remain underdeveloped. Tesla FSD 23V-085 <span class="ref-token">[R32]</span> and Waymo 25E084 <span class="ref-token">[R53]</span> show that fleet-level software remedies can moot driver-level fault, but they do not settle who gets access to the logs needed to contest that conclusion.</p>
+<p>These questions point to the next stage of the project: replacing synthetic replay cells with simulator and field-log traces, testing sensitivity of $W$ under realistic ownership structures, and specifying a fail-safe logging interface that is useful to regulators, courts, insurers, and occupants rather than only to the ADS developer.</p>
+<h3 id="viiic-closing-remarks">VIII.C. Closing Remarks</h3>
+<p>Passenger L3/L4 handoff is a CPS design problem with legal consequences. SAE J3016 names a fallback-ready user at L3 and system-side fallback at L4, but those labels do not by themselves identify who can act, who knew what, or who controlled the evidence when a handoff fails. The paper's central claim is therefore capability-bounded: an emergency human duty is not dischargeable unless the transfer satisfies TTT, SAT, and CF under platform timing constraints and can be reconstructed from fail-safe logs.</p>
+<p>The contribution is to connect that claim across layers. Section II defines the validity gate; Sections III-V explain why emergency takeover and industrial analogies cannot bypass it; Section VI converts the same quantities into RMMA, a margin-based allocation prior for invalid transfers; Section VII assigns humans roles that match consent, semantic judgment, and contestable evidence rather than reflexive collision avoidance. Responsibility design belongs in timing interfaces, authority boundaries, actor-channel maps, and evidence channels before deployment. It should not be improvised later as a binary driver-versus-system label after a crash.</p>
+<!-- end of <span class="sec-ref">§VIII</span> --></div></section><section id="99_references" class="paper-section">  <header class="section-header">    <h1 class="section-file">99_references.md</h1>    <span class="status-pill" style="background:#f3f4f6;color:#6b7280;border-color:#6b7280;">PLACEHOLDER</span>  </header>  <div class="section-body"><h2 id="references">References</h2>
+<blockquote>
+<p><strong>Note.</strong> Body text currently uses <em>[R##]</em> placeholder tokens that map directly to the entries in <code>references/literature_pool_zh.md</code>. Before submission, run a citation-walk over <span class="sec-ref">§I</span>–<span class="sec-ref">§VIII</span> to extract the <em>actually-cited</em> subset, renumber to IEEE <code>[1], [2], …</code> style, and emit the final reference list here.</p>
+<p><strong>Already cited in current prose draft as of 2026-05-27:</strong>
+R01, R02, R03, R04, R05, R06, R07, R09, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R23, R24, R25, R26, R27, R28, R29, R30, R32, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R51, R52, R53, R54, R55.</p>
+<p><strong>Not currently cited in body but likely useful for final pruning / Q&amp;A:</strong>
+R08, R22, R31.</p>
+<p><strong>Skeleton list (one-liner per entry, full IEEE-format entries to follow):</strong></p>
+<p><span class="ref-token">[R01]</span> SAE International, <em>J3016 — Taxonomy and Definitions for Terms Related to Driving Automation Systems for On-Road Motor Vehicles</em>, 2021.</p>
+<p><span class="ref-token">[R07]</span> UNECE WP.29, <em>UN Regulation No. 157 — Automated Lane Keeping Systems (ALKS), 01 series of amendments</em>, 2023.</p>
+<p><span class="ref-token">[R10]</span> U.S. NHTSA, <em>Standing General Order 2021-01 — Incident Reporting for ADS and L2 ADAS</em>, 2021/2023.</p>
+<p><span class="ref-token">[R11]</span> California DMV, <em>Article 3.7 — Testing of Autonomous Vehicles</em> (as modified 2025).</p>
+<p><span class="ref-token">[R12]</span> UK Parliament, <em>Automated Vehicles Act 2024</em>, c.10.</p>
+<p><span class="ref-token">[R14]</span> M. R. Endsley, "Toward a Theory of Situation Awareness in Dynamic Systems," <em>Human Factors</em>, vol. 37, no. 1, pp. 32–64, 1995.</p>
+<p><span class="ref-token">[R15]</span> N. B. Sarter, D. D. Woods, C. E. Billings, "Automation Surprises," in <em>Handbook of Human Factors and Ergonomics</em>, 2nd ed., 1997.</p>
+<p><span class="ref-token">[R17]</span> A. Feldhütter, C. Gold, S. Schneider, K. Bengler, "How the Duration of Automated Driving Influences Take-Over Performance and Gaze Behavior," in <em>Advances in Ergonomic Design of Systems, Products and Processes</em>, Springer, 2017.</p>
+<p><span class="ref-token">[R18]</span> N. Merat, A. H. Jamson, F. C. H. Lai, M. Daly, O. M. J. Carsten, "Transition to manual: Driver behaviour when resuming control from a highly automated vehicle," <em>Transportation Research Part F</em>, vol. 27, pp. 274–282, 2014.</p>
+<p><span class="ref-token">[R19]</span> A. Eriksson, N. A. Stanton, "Takeover Time in Highly Automated Vehicles: Noncritical Transitions to and From Manual Control," <em>Human Factors</em>, vol. 59, no. 4, pp. 689–705, 2017.</p>
+<p><span class="ref-token">[R20]</span> T. Vogelpohl, M. Kühn, T. Hummel, M. Vollrath, "Asleep at the automated wheel — Sleepiness and fatigue during highly automated driving," <em>Accident Analysis &amp; Prevention</em>, vol. 126, pp. 70–84, 2019.</p>
+<p><span class="ref-token">[R21]</span> B. Zhang, J. de Winter, S. Varotto, R. Happee, M. Martens, "Determinants of take-over time from automated driving: A meta-analysis of 129 studies," <em>Transportation Research Part F</em>, vol. 64, pp. 285–307, 2019.</p>
+<p><span class="ref-token">[R23]</span> L. Pipkorn, M. Dozza, E. Tivesten, "Driver visual attention before and after take-over requests during automated driving on public roads," <em>Human Factors</em>, vol. 66, no. 2, pp. 336–347, 2024 (online 2022).</p>
+<p><span class="ref-token">[R25]</span> Z. Lu, X. Coster, J. C. F. de Winter, "How much time do drivers need to obtain situation awareness? A laboratory-based study of automated driving," <em>Applied Ergonomics</em>, vol. 60, pp. 293–304, 2017.</p>
+<p><span class="ref-token">[R37]</span> Law Commission of England and Wales and Scottish Law Commission, <em>Automated Vehicles: joint report</em>, HC 1145 / Law Com No 404 / Scot Law Com No 258, 2022.</p>
+<p><span class="ref-token">[R43]</span> D. Bogdoll, S. Orf, L. Töttel, J. M. Zöllner, "Taxonomy and Survey on Remote Human Input Systems for Driving Automation Systems," arXiv:2109.02386, 2022.</p>
+<p><span class="ref-token">[R51]</span> J. Park, et al., "A review of autonomous haulage systems for mining trucks," <em>Journal of the Korean Society of Mineral and Energy Resources Engineers</em>, 2025.</p>
+<p><span class="ref-token">[R52]</span> U.S. NHTSA Office of Defects Investigation, <em>Preliminary Evaluation PE25012 — Tesla FSD Traffic-Safety Violations</em>, Oct. 2025.</p>
+<p><span class="ref-token">[R53]</span> U.S. NHTSA, <em>Part 573 Safety Recall Report 25E084 — Waymo 5th-Generation ADS</em>, Dec. 2025.</p>
+<p><span class="ref-token">[R54]</span> <em>Benavides v. Tesla, Inc.</em>, No. 21-cv-21940-BLOOM/Torres (S.D. Fla., judgment entered Aug. 3, 2025; renewed JMOL denied 2025).</p>
+<p>Remaining entries should be expanded from <code>references/literature_pool_zh.md</code> after the final citation walk and IEEE renumbering.</p>
+</blockquote></div></section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+
+.venv/
+tmp/
+
+# Matplotlib and local render caches
+output/mplconfig/
+
+# LaTeX build byproducts; keep paper.tex and rendered PDFs.
+output/paper_latex/*.aux
+output/paper_latex/*.fdb_latexmk
+output/paper_latex/*.fls
+output/paper_latex/*.log
+output/paper_latex/*.out
+output/paper_latex/*.synctex.gz
+output/paper_latex/page-*.png
+output/paper_latex/review*.png
+
+# Download scratch logs; keep references/DOWNLOAD_STATUS.md.
+references/_tmp/
