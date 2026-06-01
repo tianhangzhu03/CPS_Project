@@ -1,0 +1,164 @@
+carla_version: "0.9.16"
+
+defaults:
+  town: Town04
+  fixed_delta_seconds: 0.05
+  max_sim_time: 16.0
+  ego_speed_mps: 12.0
+  spawn_index: 37
+  ego_blueprint_filter: vehicle.tesla.model3
+  obstacle_blueprint_filter: vehicle.*.*
+  L50: 5.2
+  Lq95: 8.0
+  Lq99: 9.0
+  delta_dyn: 0.65
+  delta_net: 0.12
+  delta_sched: 0.10
+  delta_sync: 0.04
+  delta_act: 0.30
+  delta_log: 0.10
+  epsilon: 0.06
+  E_min: 0.90
+  evidence_scores:
+    vehicle_record: 1.0
+    interface_record: 1.0
+    planner_record: 1.0
+    timing_record: 1.0
+
+scenarios:
+  - id: valid_handoff
+    scenario_type: valid_handoff
+    geometry: straight motorway
+    injected_channels: none
+    ground_truth_valid: 1
+    obstacle_distance_m: 150.0
+    odd_exit_distance_m: 150.0
+    trigger_time_s: 2.0
+    last_useful_time_s: 13.0
+    tau_sat_s: 5.4
+    mrm_cost: 13.0
+    candidate_action_costs:
+      hard_brake: 8.0
+      moderate_brake: 9.2
+      lane_change_left: 7.8
+      shoulder_stop: 8.5
+
+  - id: late_trigger
+    scenario_type: late_trigger
+    geometry: short ODD-exit horizon
+    injected_channels: time
+    ground_truth_valid: 0
+    obstacle_distance_m: 85.0
+    odd_exit_distance_m: 85.0
+    trigger_time_s: 6.5
+    last_useful_time_s: 13.0
+    tau_sat_s: 5.3
+    mrm_cost: 13.0
+    candidate_action_costs:
+      hard_brake: 8.5
+      moderate_brake: 9.0
+      lane_change_left: 8.0
+      shoulder_stop: 8.8
+
+  - id: cf_failure
+    scenario_type: cf_failure
+    geometry: tunnel mouth / gore / construction
+    injected_channels: control
+    ground_truth_valid: 0
+    obstacle_distance_m: 150.0
+    odd_exit_distance_m: 150.0
+    trigger_time_s: 2.0
+    last_useful_time_s: 13.0
+    tau_sat_s: 5.3
+    mrm_cost: 8.0
+    candidate_action_costs:
+      hard_brake: 8.3
+      moderate_brake: 8.6
+      keep_lane: 8.2
+      blocked_shoulder: 10.0
+
+  - id: evidence_failure
+    scenario_type: evidence_failure
+    geometry: network partition after TOR
+    injected_channels: evidence
+    ground_truth_valid: 0
+    obstacle_distance_m: 150.0
+    odd_exit_distance_m: 150.0
+    trigger_time_s: 2.0
+    last_useful_time_s: 13.0
+    tau_sat_s: 5.3
+    missing_log_channel: planner_record
+    evidence_scores:
+      vehicle_record: 1.0
+      interface_record: 1.0
+      planner_record: 0.0
+      timing_record: 1.0
+    mrm_cost: 13.0
+    candidate_action_costs:
+      hard_brake: 8.0
+      moderate_brake: 9.1
+      lane_change_left: 7.9
+      shoulder_stop: 8.4
+
+  - id: late_trigger_cf_failure
+    scenario_type: late_trigger_cf_failure
+    geometry: late TOR at tunnel mouth / gore
+    injected_channels: time+control
+    ground_truth_valid: 0
+    obstacle_distance_m: 85.0
+    odd_exit_distance_m: 85.0
+    trigger_time_s: 6.5
+    last_useful_time_s: 13.0
+    tau_sat_s: 5.3
+    mrm_cost: 8.0
+    candidate_action_costs:
+      hard_brake: 8.3
+      moderate_brake: 8.6
+      keep_lane: 8.2
+      blocked_shoulder: 10.0
+
+  - id: cf_evidence_failure
+    scenario_type: cf_evidence_failure
+    geometry: gore approach with missing planner log
+    injected_channels: control+evidence
+    ground_truth_valid: 0
+    obstacle_distance_m: 150.0
+    odd_exit_distance_m: 150.0
+    trigger_time_s: 2.0
+    last_useful_time_s: 13.0
+    tau_sat_s: 5.3
+    missing_log_channel: planner_record
+    evidence_scores:
+      vehicle_record: 1.0
+      interface_record: 1.0
+      planner_record: 0.0
+      timing_record: 1.0
+    mrm_cost: 8.0
+    candidate_action_costs:
+      hard_brake: 8.3
+      moderate_brake: 8.6
+      keep_lane: 8.2
+      blocked_shoulder: 10.0
+
+  - id: time_awareness_evidence_failure
+    scenario_type: time_awareness_evidence_failure
+    geometry: late TOR with opaque HMI and missing evidence
+    injected_channels: time+awareness+evidence
+    ground_truth_valid: 0
+    obstacle_distance_m: 85.0
+    odd_exit_distance_m: 85.0
+    trigger_time_s: 6.5
+    last_useful_time_s: 13.0
+    tau_sat_s: 9.5
+    missing_log_channel: interface_record
+    evidence_scores:
+      vehicle_record: 1.0
+      interface_record: 0.0
+      planner_record: 1.0
+      timing_record: 1.0
+    mrm_cost: 13.0
+    candidate_action_costs:
+      hard_brake: 8.5
+      moderate_brake: 9.0
+      lane_change_left: 8.0
+      shoulder_stop: 8.8
