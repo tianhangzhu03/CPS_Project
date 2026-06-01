@@ -1,0 +1,136 @@
+carla_version: "0.9.16"
+
+defaults:
+  town: Town04
+  fixed_delta_seconds: 0.05
+  max_sim_time: 16.0
+  ego_speed_mps: 12.0
+  spawn_index: 37
+  ego_blueprint_filter: vehicle.tesla.model3
+  obstacle_blueprint_filter: vehicle.*.*
+  L50: 5.2
+  Lq95: 8.0
+  Lq99: 9.0
+  delta_dyn: 0.65
+  delta_net: 0.12
+  delta_sched: 0.10
+  delta_sync: 0.04
+  delta_act: 0.30
+  delta_log: 0.10
+  epsilon: 0.06
+  E_min: 0.90
+  manual_control_ready_delay_s: 5.3
+  driver_gaze_latency_s: 0.8
+  control_profile: nominal
+  lane_change_available: 1
+  shoulder_available: 1
+  lane_blocked: 0
+  evidence_scores:
+    vehicle_record: 1.0
+    interface_record: 1.0
+    planner_record: 1.0
+    timing_record: 1.0
+
+scenarios:
+  - id: valid_handoff
+    scenario_type: valid_handoff
+    geometry: straight motorway
+    injected_channels: none
+    ground_truth_valid: 1
+    obstacle_distance_m: 160.0
+    odd_exit_distance_m: 180.0
+    trigger_time_s: 2.0
+    last_useful_time_s: 13.0
+    manual_control_ready_delay_s: 5.4
+
+  - id: late_trigger
+    scenario_type: late_trigger
+    geometry: short ODD-exit horizon
+    injected_channels: time
+    ground_truth_valid: 0
+    obstacle_distance_m: 85.0
+    odd_exit_distance_m: 85.0
+    trigger_time_s: 6.5
+    last_useful_time_s: 13.0
+
+  - id: cf_failure
+    scenario_type: cf_failure
+    geometry: tunnel mouth / gore / construction
+    injected_channels: control
+    ground_truth_valid: 0
+    obstacle_distance_m: 150.0
+    odd_exit_distance_m: 150.0
+    trigger_time_s: 2.0
+    last_useful_time_s: 13.0
+    control_profile: constrained
+    lane_change_available: 0
+    shoulder_available: 0
+    lane_blocked: 1
+
+  - id: evidence_failure
+    scenario_type: evidence_failure
+    geometry: network partition after TOR
+    injected_channels: evidence
+    ground_truth_valid: 0
+    obstacle_distance_m: 150.0
+    odd_exit_distance_m: 150.0
+    trigger_time_s: 2.0
+    last_useful_time_s: 13.0
+    missing_log_channel: planner_record
+    evidence_scores:
+      vehicle_record: 1.0
+      interface_record: 1.0
+      planner_record: 0.0
+      timing_record: 1.0
+
+  - id: late_trigger_cf_failure
+    scenario_type: late_trigger_cf_failure
+    geometry: late TOR at tunnel mouth / gore
+    injected_channels: time+control
+    ground_truth_valid: 0
+    obstacle_distance_m: 85.0
+    odd_exit_distance_m: 85.0
+    trigger_time_s: 6.5
+    last_useful_time_s: 13.0
+    control_profile: constrained
+    lane_change_available: 0
+    shoulder_available: 0
+    lane_blocked: 1
+
+  - id: cf_evidence_failure
+    scenario_type: cf_evidence_failure
+    geometry: gore approach with missing planner log
+    injected_channels: control+evidence
+    ground_truth_valid: 0
+    obstacle_distance_m: 150.0
+    odd_exit_distance_m: 150.0
+    trigger_time_s: 2.0
+    last_useful_time_s: 13.0
+    control_profile: constrained
+    lane_change_available: 0
+    shoulder_available: 0
+    lane_blocked: 1
+    missing_log_channel: planner_record
+    evidence_scores:
+      vehicle_record: 1.0
+      interface_record: 1.0
+      planner_record: 0.0
+      timing_record: 1.0
+
+  - id: time_awareness_evidence_failure
+    scenario_type: time_awareness_evidence_failure
+    geometry: late TOR with opaque HMI and missing evidence
+    injected_channels: time+awareness+evidence
+    ground_truth_valid: 0
+    obstacle_distance_m: 85.0
+    odd_exit_distance_m: 85.0
+    trigger_time_s: 6.5
+    last_useful_time_s: 13.0
+    manual_control_ready_delay_s: 9.5
+    driver_gaze_latency_s: 8.0
+    missing_log_channel: interface_record
+    evidence_scores:
+      vehicle_record: 1.0
+      interface_record: 0.0
+      planner_record: 1.0
+      timing_record: 1.0
