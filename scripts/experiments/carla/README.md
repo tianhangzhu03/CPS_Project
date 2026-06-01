@@ -2,11 +2,21 @@
 
 Target version: CARLA `0.9.16` on the UE4 line.
 
-V2 note: the CARLA probe now reconstructs key RMMA inputs from trace/runtime
+V3 note: the CARLA probe now applies deterministic per-seed perturbations to
+speed, obstacle distance, ODD horizon, TOR time, HMI/DMS readiness, channel
+write rates, and rollout bias. The ten seeds are therefore controlled stochastic
+trace variations, not only repeatability checks.
+
+V2/V3 note: the CARLA probe reconstructs key RMMA inputs from trace/runtime
 artifacts. `delta_t` comes from obstacle/ODD/collision horizon traces,
 `tau_sat` from the HMI/DMS replay state, `m_c_raw` from simplified rollout
 costs, and `E` from logged channel completeness. Scenario labels are used for
 evaluation, not as RMMA margin inputs.
+
+Important limitation: ego motion is waypoint-based kinematic replay via
+`ego.set_transform()`, not a closed-loop ADS controller. `collision_flag` remains
+0 in this experiment; V3 reports proximity/horizon hazards, not physical
+collision events.
 
 ## Environments
 
@@ -24,9 +34,9 @@ Use the project `.venv` for paper/RMMA scripts and `.venv-carla` for CARLA.
 After starting `CarlaUE4.exe -quality-level=Low`:
 
 ```powershell
-.\.venv-carla\Scripts\python.exe -u scripts\experiments\carla\carla_rmma_probe.py --host 127.0.0.1 --seeds 10 --timeout 10 --reuse-current-world --output output\carla_v2\raw_logs
-.\.venv\Scripts\python.exe scripts\experiments\carla\carla_to_rmma_events.py --input output\carla_v2\raw_logs --output output\carla_v2\carla_rmma_events.csv
-.\.venv\Scripts\python.exe scripts\experiments\carla\run_rmma_on_carla_events.py --input output\carla_v2\carla_rmma_events.csv --results output\carla_v2\carla_rmma_results.csv --summary output\carla_v2\carla_rmma_summary.md
+.\.venv-carla\Scripts\python.exe -u scripts\experiments\carla\carla_rmma_probe.py --host 127.0.0.1 --seeds 10 --timeout 10 --reuse-current-world --output output\carla_v3\raw_logs
+.\.venv\Scripts\python.exe scripts\experiments\carla\carla_to_rmma_events.py --input output\carla_v3\raw_logs --output output\carla_v3\carla_rmma_events.csv
+.\.venv\Scripts\python.exe scripts\experiments\carla\run_rmma_on_carla_events.py --input output\carla_v3\carla_rmma_events.csv --results output\carla_v3\carla_rmma_results.csv --summary output\carla_v3\carla_rmma_summary.md
 ```
 
 The original V1-style defaults still write under `output/carla/`:
@@ -47,10 +57,10 @@ loaded world:
 Outputs:
 
 ```text
-output/carla_v2/raw_logs/*.csv
-output/carla_v2/carla_rmma_events.csv
-output/carla_v2/carla_rmma_results.csv
-output/carla_v2/carla_rmma_summary.md
+output/carla_v3/raw_logs/*.csv
+output/carla_v3/carla_rmma_events.csv
+output/carla_v3/carla_rmma_results.csv
+output/carla_v3/carla_rmma_summary.md
 ```
 
 For a no-CARLA smoke test only:

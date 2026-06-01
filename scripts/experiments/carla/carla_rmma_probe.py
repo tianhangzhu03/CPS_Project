@@ -49,6 +49,7 @@ RAW_FIELDS = [
     "distance_to_obstacle",
     "distance_to_odd_exit",
     "ego_progress_m",
+    "ego_replay_mode",
     "hazard_source",
     "obstacle_spawn_success",
     "obstacle_actor_id",
@@ -58,6 +59,7 @@ RAW_FIELDS = [
     "obstacle_route_s",
     "min_distance_to_obstacle",
     "collision_flag",
+    "collision_semantics",
     "lane_invasion_flag",
     "offroad_flag",
     "trigger_flag",
@@ -74,6 +76,7 @@ RAW_FIELDS = [
     "scenario_id",
     "scenario_type",
     "seed",
+    "seed_variation_json",
     "t0",
     "t_star",
     "tau_sat_config_s",
@@ -84,6 +87,8 @@ RAW_FIELDS = [
     "manual_control_ready_delay_s",
     "driver_gaze_latency_s",
     "control_profile",
+    "rollout_risk_bias",
+    "log_write_rates_json",
     "geometry",
     "injected_channels",
     "ground_truth_valid",
@@ -133,11 +138,85 @@ def truthy(value: Any) -> bool:
     return str(value).strip().lower() not in {"", "0", "false", "no", "none"}
 
 
+def clamp(value: float, lower: float, upper: float) -> float:
+    return max(lower, min(upper, value))
+
+
+def jittered(rng: random.Random, base: Any, span: Any, *, lower: float | None = None) -> float:
+    value = float(base) + rng.uniform(-float(span), float(span))
+    return max(value, lower) if lower is not None else value
+
+
+def seed_rng(scenario: dict[str, Any], seed: int) -> random.Random:
+    return random.Random(f"{scenario['id']}:{seed}")
+
+
+def log_write_rates(scenario: dict[str, Any], rng: random.Random) -> dict[str, float]:
+    missing = split_channels(scenario.get("missing_log_channel", ""))
+    evidence_scores = scenario.get("evidence_scores", {})
+    present_rate = float(scenario.get("log_present_rate", 0.992))
+    present_jitter = float(scenario.get("log_present_rate_jitter", 0.006))
+    missing_rate = float(scenario.get("log_missing_rate", 0.080))
+    missing_jitter = float(scenario.get("log_missing_rate_jitter", 0.025))
+    rates: dict[str, float] = {}
+    for channel in ("vehicle_record", "interface_record", "planner_record", "timing_record"):
+        score = float(evidence_scores.get(channel, 1.0))
+        if channel in missing or score <= 0.0:
+            rates[channel] = clamp(missing_rate + rng.uniform(-missing_jitter, missing_jitter), 0.0, 0.35)
+        else:
+            rates[channel] = clamp(present_rate + rng.uniform(-present_jitter, present_jitter), 0.90, 1.0)
+    return rates
+
+
+def apply_seed_variation(scenario: dict[str, Any], seed: int) -> dict[str, Any]:
+    rng = seed_rng(scenario, seed)
+    varied = {**scenario}
+    varied["evidence_scores"] = dict(scenario.get("evidence_scores", {}))
+
+    speed_span = float(scenario.get("seed_speed_jitter_mps", 0.45))
+    obstacle_span = float(scenario.get("seed_obstacle_jitter_m", 2.5))
+    odd_span = float(scenario.get("seed_odd_exit_jitter_m", 2.5))
+    trigger_span = float(scenario.get("seed_trigger_jitter_s", 0.15))
+    ready_span = float(scenario.get("seed_ready_jitter_s", 0.25))
+    gaze_span = float(scenario.get("seed_gaze_jitter_s", 0.15))
+    rollout_bias_span = float(scenario.get("seed_rollout_bias_jitter", 0.12))
+
+    varied["ego_speed_mps"] = jittered(rng, scenario["ego_speed_mps"], speed_span, lower=2.0)
+    varied["obstacle_distance_m"] = jittered(rng, scenario["obstacle_distance_m"], obstacle_span, lower=10.0)
+    varied["odd_exit_distance_m"] = jittered(rng, scenario["odd_exit_distance_m"], odd_span, lower=10.0)
+    varied["trigger_time_s"] = jittered(rng, scenario["trigger_time_s"], trigger_span, lower=0.5)
+    varied["manual_control_ready_delay_s"] = jittered(
+        rng,
+        scenario.get("manual_control_ready_delay_s", scenario.get("tau_sat_s", 5.3)),
+        ready_span,
+        lower=0.5,
+    )
+    varied["driver_gaze_latency_s"] = jittered(
+        rng,
+        scenario.get("driver_gaze_latency_s", 0.8),
+        gaze_span,
+        lower=0.1,
+    )
+    varied["rollout_risk_bias"] = rng.uniform(-rollout_bias_span, rollout_bias_span)
+    varied["log_write_rates"] = log_write_rates(scenario, rng)
+    varied["seed_variation"] = {
+        "ego_speed_mps": round(float(varied["ego_speed_mps"]), 4),
+        "obstacle_distance_m": round(float(varied["obstacle_distance_m"]), 4),
+        "odd_exit_distance_m": round(float(varied["odd_exit_distance_m"]), 4),
+        "trigger_time_s": round(float(varied["trigger_time_s"]), 4),
+        "manual_control_ready_delay_s": round(float(varied["manual_control_ready_delay_s"]), 4),
+        "driver_gaze_latency_s": round(float(varied["driver_gaze_latency_s"]), 4),
+        "rollout_risk_bias": round(float(varied["rollout_risk_bias"]), 4),
+    }
+    return varied
+
+
 def meta_columns(scenario: dict[str, Any], seed: int) -> dict[str, Any]:
     return {
         "scenario_id": scenario["id"],
         "scenario_type": scenario["scenario_type"],
         "seed": seed,
+        "seed_variation_json": as_json(scenario.get("seed_variation", {})),
         "t0": scenario["trigger_time_s"],
         "t_star": scenario["last_useful_time_s"],
         "tau_sat_config_s": scenario.get("tau_sat_s", scenario.get("manual_control_ready_delay_s", "")),
@@ -148,6 +227,8 @@ def meta_columns(scenario: dict[str, Any], seed: int) -> dict[str, Any]:
         "manual_control_ready_delay_s": scenario.get("manual_control_ready_delay_s", scenario.get("tau_sat_s", 5.3)),
         "driver_gaze_latency_s": scenario.get("driver_gaze_latency_s", 0.8),
         "control_profile": scenario.get("control_profile", "nominal"),
+        "rollout_risk_bias": scenario.get("rollout_risk_bias", 0.0),
+        "log_write_rates_json": as_json(scenario.get("log_write_rates", {})),
         "geometry": scenario["geometry"],
         "injected_channels": scenario["injected_channels"],
         "ground_truth_valid": scenario["ground_truth_valid"],
@@ -173,19 +254,20 @@ def write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
-def channel_write_flags(scenario: dict[str, Any]) -> dict[str, int]:
-    missing = split_channels(scenario.get("missing_log_channel", ""))
-    evidence_scores = scenario.get("evidence_scores", {})
+def channel_write_flags(scenario: dict[str, Any], seed: int, frame: int) -> dict[str, int]:
+    rates = scenario.get("log_write_rates", {})
     channels = {
         "vehicle_record_written": "vehicle_record",
         "interface_record_written": "interface_record",
         "planner_record_written": "planner_record",
         "timing_record_written": "timing_record",
     }
-    return {
-        field: int(channel not in missing and float(evidence_scores.get(channel, 1.0)) > 0.0)
-        for field, channel in channels.items()
-    }
+    flags: dict[str, int] = {}
+    for field, channel in channels.items():
+        rate = float(rates.get(channel, 1.0))
+        local_rng = random.Random(f"{scenario['id']}:{seed}:{channel}:{frame}")
+        flags[field] = int(local_rng.random() <= rate)
+    return flags
 
 
 def hmi_state_flags(scenario: dict[str, Any], sim_time: float) -> dict[str, int]:
@@ -231,14 +313,12 @@ def add_min_obstacle_distance(rows: list[dict[str, Any]]) -> None:
 
 
 def dry_run_rows(scenario: dict[str, Any], seed: int) -> list[dict[str, Any]]:
-    rng = random.Random(seed)
     dt = float(scenario["fixed_delta_seconds"])
     frames = int(float(scenario["max_sim_time"]) / dt) + 1
-    base_speed = float(scenario["ego_speed_mps"]) + rng.uniform(-0.35, 0.35)
-    obstacle0 = float(scenario["obstacle_distance_m"]) + rng.uniform(-1.5, 1.5)
-    odd0 = float(scenario["odd_exit_distance_m"]) + rng.uniform(-1.5, 1.5)
+    base_speed = float(scenario["ego_speed_mps"])
+    obstacle0 = float(scenario["obstacle_distance_m"])
+    odd0 = float(scenario["odd_exit_distance_m"])
     meta = meta_columns(scenario, seed)
-    log_flags = channel_write_flags(scenario)
     control_flags = control_artifact_flags(scenario)
     rows = []
     prev_speed = base_speed
@@ -273,6 +353,7 @@ def dry_run_rows(scenario: dict[str, Any], seed: int) -> list[dict[str, Any]]:
                 "distance_to_obstacle": f"{distance:.3f}",
                 "distance_to_odd_exit": f"{odd_distance:.3f}",
                 "ego_progress_m": f"{progress:.3f}",
+                "ego_replay_mode": "waypoint_kinematic_replay",
                 "hazard_source": hazard_source,
                 "obstacle_spawn_success": "1",
                 "obstacle_actor_id": "dry_run",
@@ -282,10 +363,11 @@ def dry_run_rows(scenario: dict[str, Any], seed: int) -> list[dict[str, Any]]:
                 "obstacle_route_s": f"{obstacle0:.3f}",
                 "min_distance_to_obstacle": "",
                 "collision_flag": "0",
+                "collision_semantics": "not_physical_collision_kinematic_proximity_hazard",
                 "lane_invasion_flag": "0",
                 "offroad_flag": "0",
                 "trigger_flag": int(math.isclose(sim_time, float(scenario["trigger_time_s"]), abs_tol=dt / 2)),
-                **log_flags,
+                **channel_write_flags(scenario, seed, frame),
                 **hmi_state_flags(scenario, sim_time),
                 **control_flags,
                 **meta,
@@ -300,7 +382,8 @@ def run_dry(args: argparse.Namespace, scenarios: list[dict[str, Any]]) -> None:
     for scenario in selected:
         for seed_offset in range(args.seeds):
             seed = args.seed_start + seed_offset
-            rows = dry_run_rows(scenario, seed)
+            run_scenario = apply_seed_variation(scenario, seed)
+            rows = dry_run_rows(run_scenario, seed)
             out = args.output / f"{scenario['id']}_seed{seed:03d}.csv"
             write_rows(out, rows)
             print(f"Wrote dry-run log {out}")
@@ -326,7 +409,8 @@ def run_carla(args: argparse.Namespace, scenarios: list[dict[str, Any]]) -> None
     for scenario in selected:
         for seed_offset in range(args.seeds):
             seed = args.seed_start + seed_offset
-            rows = run_carla_event(client, scenario, seed, reuse_current_world=args.reuse_current_world)
+            run_scenario = apply_seed_variation(scenario, seed)
+            rows = run_carla_event(client, run_scenario, seed, reuse_current_world=args.reuse_current_world)
             out = args.output / f"{scenario['id']}_seed{seed:03d}.csv"
             write_rows(out, rows)
             print(f"Wrote CARLA log {out}")
@@ -417,7 +501,6 @@ def run_carla_event(
         actors.append(obstacle)
 
         meta = meta_columns(scenario, seed)
-        log_flags = channel_write_flags(scenario)
         control_flags = control_artifact_flags(scenario)
         rows: list[dict[str, Any]] = []
         prev_speed = float(scenario["ego_speed_mps"])
@@ -468,6 +551,7 @@ def run_carla_event(
                     "distance_to_obstacle": f"{obstacle_distance:.3f}",
                     "distance_to_odd_exit": f"{odd_distance:.3f}",
                     "ego_progress_m": f"{progress:.3f}",
+                    "ego_replay_mode": "waypoint_kinematic_replay",
                     "hazard_source": hazard_source,
                     "obstacle_spawn_success": "1",
                     "obstacle_actor_id": obstacle.id,
@@ -477,10 +561,11 @@ def run_carla_event(
                     "obstacle_route_s": f"{obstacle_route_s:.3f}",
                     "min_distance_to_obstacle": "",
                     "collision_flag": "0",
+                    "collision_semantics": "not_physical_collision_kinematic_proximity_hazard",
                     "lane_invasion_flag": "0",
                     "offroad_flag": "0",
                     "trigger_flag": int(math.isclose(t, float(scenario["trigger_time_s"]), abs_tol=dt / 2)),
-                    **log_flags,
+                    **channel_write_flags(scenario, seed, frame_idx),
                     **hmi_state_flags(scenario, t),
                     **control_flags,
                     **meta,

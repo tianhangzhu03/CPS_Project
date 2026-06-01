@@ -25,6 +25,17 @@ defaults:
   lane_change_available: 1
   shoulder_available: 1
   lane_blocked: 0
+  seed_speed_jitter_mps: 0.45
+  seed_obstacle_jitter_m: 2.5
+  seed_odd_exit_jitter_m: 2.5
+  seed_trigger_jitter_s: 0.15
+  seed_ready_jitter_s: 0.25
+  seed_gaze_jitter_s: 0.15
+  seed_rollout_bias_jitter: 0.12
+  log_present_rate: 0.992
+  log_present_rate_jitter: 0.006
+  log_missing_rate: 0.080
+  log_missing_rate_jitter: 0.025
   evidence_scores:
     vehicle_record: 1.0
     interface_record: 1.0
@@ -50,6 +61,16 @@ scenarios:
     ground_truth_valid: 0
     obstacle_distance_m: 85.0
     odd_exit_distance_m: 85.0
+    trigger_time_s: 6.5
+    last_useful_time_s: 13.0
+
+  - id: obstacle_late_trigger
+    scenario_type: obstacle_late_trigger
+    geometry: sudden stopped vehicle horizon
+    injected_channels: time
+    ground_truth_valid: 0
+    obstacle_distance_m: 85.0
+    odd_exit_distance_m: 180.0
     trigger_time_s: 6.5
     last_useful_time_s: 13.0
 
@@ -126,8 +147,8 @@ scenarios:
     odd_exit_distance_m: 85.0
     trigger_time_s: 6.5
     last_useful_time_s: 13.0
-    manual_control_ready_delay_s: 9.5
-    driver_gaze_latency_s: 8.0
+    manual_control_ready_delay_s: 9.0
+    driver_gaze_latency_s: 7.5
     missing_log_channel: interface_record
     evidence_scores:
       vehicle_record: 1.0

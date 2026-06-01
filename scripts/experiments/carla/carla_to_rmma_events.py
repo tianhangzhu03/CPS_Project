@@ -27,6 +27,7 @@ EVENT_FIELDS = [
     "geometry",
     "injected_channels",
     "ground_truth_valid",
+    "seed_variation_json",
     "delta_t",
     "delta_t_source",
     "hazard_source",
@@ -44,10 +45,12 @@ EVENT_FIELDS = [
     "m_c_raw",
     "m_c_raw_source",
     "rollout_costs_json",
+    "rollout_risk_bias",
     "epsilon",
     "E",
     "E_source",
     "channel_completeness_json",
+    "log_write_rates_json",
     "E_min",
     "noise_delta_t",
     "noise_tau_sat",
@@ -199,7 +202,9 @@ def derive_m_c_raw(rows: list[dict[str, str]], meta: dict[str, str]) -> tuple[fl
         }
 
     rollout = {"mrm": round(mrm_cost, 4), **{key: round(value, 4) for key, value in costs.items()}}
-    return mrm_cost - min(costs.values()), "trace_rollout", json.dumps(rollout, sort_keys=True)
+    rollout_risk_bias = to_float(row.get("rollout_risk_bias"), 0.0)
+    rollout["rollout_risk_bias"] = round(rollout_risk_bias, 4)
+    return mrm_cost - min(costs.values()) + rollout_risk_bias, "trace_rollout", json.dumps(rollout, sort_keys=True)
 
 
 def derive_e(rows: list[dict[str, str]], meta: dict[str, str]) -> tuple[float, str, str]:
@@ -262,6 +267,7 @@ def convert_file(path: Path, seed_id: int) -> dict[str, Any]:
         "geometry": meta.get("geometry", ""),
         "injected_channels": meta.get("injected_channels", "none") or "none",
         "ground_truth_valid": to_int(meta.get("ground_truth_valid")),
+        "seed_variation_json": meta.get("seed_variation_json", "{}"),
         "delta_t": delta_t,
         "delta_t_source": delta_t_source,
         "hazard_source": hazard_source,
@@ -279,10 +285,12 @@ def convert_file(path: Path, seed_id: int) -> dict[str, Any]:
         "m_c_raw": m_c_raw,
         "m_c_raw_source": m_c_raw_source,
         "rollout_costs_json": rollout_costs_json,
+        "rollout_risk_bias": to_float(meta.get("rollout_risk_bias"), 0.0),
         "epsilon": to_float(meta.get("epsilon")),
         "E": e_score,
         "E_source": e_source,
         "channel_completeness_json": channel_completeness_json,
+        "log_write_rates_json": meta.get("log_write_rates_json", "{}"),
         "E_min": to_float(meta.get("E_min")),
         "noise_delta_t": 0.0,
         "noise_tau_sat": 0.0,
