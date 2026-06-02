@@ -18,12 +18,16 @@ Figures:
 
 - `figures/data/`: paper-ready PNG/SVG charts for margins, validity, hazard source, actor allocation, seed variation, and trace horizons.
 - `figures/screenshots/`: CARLA RGB camera screenshots and a combined screenshot panel.
+- `figures/animations/`: trace-reconstruction GIF options for explaining V3 horizons, margins, evidence channels, and seed variation.
+- `figures/carla_animations/`: CARLA RGB camera GIF companions for Option A and Option B, with high-resolution and slide-friendly small versions.
 
 Engineering files:
 
 - `engineering/scripts/experiments/carla/`: V3 CARLA probe, converter, RMMA runner, scenario config, and README.
 - `engineering/scripts/experiments/carla/build_v3_visuals.py`: regenerates data figures.
+- `engineering/scripts/experiments/carla/build_v3_trace_animations.py`: builds trace-reconstruction GIF options from V3 raw logs.
 - `engineering/scripts/experiments/carla/capture_v3_screenshots.py`: captures CARLA platform screenshots.
+- `engineering/scripts/experiments/carla/capture_v3_carla_animations.py`: captures CARLA RGB camera GIF companions for selected V3 scenarios.
 - `engineering/scripts/experiments/carla/build_v3_screenshot_panel.py`: builds the combined screenshot panel.
 - `engineering/scripts/experiments/rmma_replay_validation.py`: core RMMA implementation used by the runner.
 - `engineering/build_v3_report_pdf.py`: rebuilds the PDF report from Markdown.

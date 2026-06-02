@@ -63,6 +63,20 @@ output/carla_v3/carla_rmma_results.csv
 output/carla_v3/carla_rmma_summary.md
 ```
 
+V3 figures and animations:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\experiments\carla\build_v3_visuals.py
+.\.venv\Scripts\python.exe scripts\experiments\carla\build_v3_trace_animations.py
+.\.venv-carla\Scripts\python.exe -m pip install pillow
+.\.venv-carla\Scripts\python.exe scripts\experiments\carla\capture_v3_screenshots.py --reuse-current-world
+.\.venv-carla\Scripts\python.exe scripts\experiments\carla\capture_v3_carla_animations.py --reuse-current-world --timeout 60
+```
+
+The trace GIFs are CSV reconstructions. The CARLA GIFs are RGB camera sensor
+captures. For presentation, prefer the `*_small.gif` CARLA animation files when
+PowerPoint or PDF export size matters.
+
 For a no-CARLA smoke test only:
 
 ```powershell
