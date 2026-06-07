@@ -16,8 +16,8 @@ from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_INPUT = PROJECT_ROOT / "output" / "carla" / "raw_logs"
-DEFAULT_OUTPUT = PROJECT_ROOT / "output" / "carla" / "carla_rmma_events.csv"
+DEFAULT_INPUT = PROJECT_ROOT / "experiments" / "carla_v3" / "data" / "raw_logs"
+DEFAULT_OUTPUT = PROJECT_ROOT / "experiments" / "carla_v3" / "data" / "carla_rmma_events.csv"
 
 EVENT_FIELDS = [
     "seed_id",

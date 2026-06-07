@@ -4,19 +4,22 @@ __pycache__/
 
 .venv/
 tmp/
+.cache/
 
 # Matplotlib and local render caches
-output/mplconfig/
+mplconfig/
 
-# LaTeX build byproducts; keep paper.tex and rendered PDFs.
-output/paper_latex/*.aux
-output/paper_latex/*.fdb_latexmk
-output/paper_latex/*.fls
-output/paper_latex/*.log
-output/paper_latex/*.out
-output/paper_latex/*.synctex.gz
-output/paper_latex/page-*.png
-output/paper_latex/review*.png
+# LaTeX build byproducts; keep paper.tex and paper.pdf.
+documents/paper/*.aux
+documents/paper/*.fdb_latexmk
+documents/paper/*.fls
+documents/paper/*.log
+documents/paper/*.out
+documents/paper/*.synctex.gz
 
-# Download scratch logs; keep references/DOWNLOAD_STATUS.md.
-references/_tmp/
+# CARLA capture frames are reproducible intermediate files.
+figures/carla_v3/carla_animations/frames/
+
+# Local project-profile PDFs; keep them outside the remote repository.
+documents/project/profiles/CPS_Project_Profile_ZH.pdf
+documents/project/profiles/CPS_Project_Profile_EN.pdf

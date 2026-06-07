@@ -18,8 +18,8 @@ import numpy as np
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_INPUT = PROJECT_ROOT / "output" / "carla_v3"
-DEFAULT_OUTPUT = DEFAULT_INPUT / "figures" / "data"
+DEFAULT_INPUT = PROJECT_ROOT / "experiments" / "carla_v3" / "data"
+DEFAULT_OUTPUT = PROJECT_ROOT / "figures" / "carla_v3" / "data"
 
 SCENARIO_ORDER = [
     "valid_handoff",
@@ -277,4 +277,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

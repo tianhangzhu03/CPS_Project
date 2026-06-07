@@ -13,9 +13,9 @@ from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 RMMA_SCRIPT = PROJECT_ROOT / "scripts" / "experiments" / "rmma_replay_validation.py"
-DEFAULT_INPUT = PROJECT_ROOT / "output" / "carla" / "carla_rmma_events.csv"
-DEFAULT_RESULTS = PROJECT_ROOT / "output" / "carla" / "carla_rmma_results.csv"
-DEFAULT_SUMMARY = PROJECT_ROOT / "output" / "carla" / "carla_rmma_summary.md"
+DEFAULT_INPUT = PROJECT_ROOT / "experiments" / "carla_v3" / "data" / "carla_rmma_events.csv"
+DEFAULT_RESULTS = PROJECT_ROOT / "experiments" / "carla_v3" / "data" / "carla_rmma_results.csv"
+DEFAULT_SUMMARY = PROJECT_ROOT / "experiments" / "carla_v3" / "data" / "carla_rmma_summary.md"
 
 
 def load_rmma_module() -> Any:

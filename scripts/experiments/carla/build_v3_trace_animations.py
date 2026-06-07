@@ -19,9 +19,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_INPUT = PROJECT_ROOT / "output" / "carla_v3"
-DEFAULT_OUTPUT = DEFAULT_INPUT / "figures" / "animations"
-DEFAULT_PACKAGE_OUTPUT = PROJECT_ROOT / "Carla_exp_V3" / "figures" / "animations"
+DEFAULT_INPUT = PROJECT_ROOT / "experiments" / "carla_v3" / "data"
+DEFAULT_OUTPUT = PROJECT_ROOT / "figures" / "carla_v3" / "animations"
+DEFAULT_PACKAGE_OUTPUT = None
 
 BG = "#F8FAFC"
 PANEL = "#FFFFFF"
@@ -735,8 +735,6 @@ def write_manifest(output_dir: Path, paths: list[Path]) -> None:
         "|---|---|---|",
         "| A | `gif_v3_option_a_obstacle_horizon.gif` | Explain obstacle-driven hazard horizon and TOR timing. |",
         "| B | `gif_v3_option_b_valid_vs_invalid.gif` | Compare a valid handoff against an obstacle-driven invalid timing case. |",
-        "| C | `gif_v3_option_c_evidence_channels.gif` | Show how E and tau_sat are reconstructed from runtime artifacts. |",
-        "| D | `gif_v3_option_d_seed_variation.gif` | Show that V3 seeds introduce scenario variation, not only repeatability. |",
         "",
         "Preview PNGs are generated beside each GIF for quick slide browsing.",
         "",
@@ -778,7 +776,6 @@ def main() -> None:
     builders = [
         build_obstacle_horizon,
         build_valid_vs_invalid,
-        build_evidence_channels,
     ]
     for builder in builders:
         generated.append(
@@ -794,17 +791,6 @@ def main() -> None:
             )
         )
         gc.collect()
-    generated.append(
-        build_seed_variation(
-            args.input,
-            args.output,
-            events,
-            args.seed,
-            args.frames,
-            args.duration_ms,
-            size,
-        )
-    )
     write_manifest(args.output, generated)
     if args.package_output:
         copy_to_package(args.output, args.package_output)

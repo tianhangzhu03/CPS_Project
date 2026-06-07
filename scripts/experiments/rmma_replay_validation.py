@@ -6,14 +6,14 @@ single-channel failures, mixed failures, measurement noise, ablations, and
 multi-seed sampling.
 
 Outputs:
-  output/experiments/rmma_replay_events.csv
-  output/experiments/rmma_event_results.csv
-  output/experiments/rmma_seed_summary.csv
-  output/experiments/rmma_variant_summary.csv
-  output/experiments/rmma_summary.md
+  experiments/synthetic/rmma_replay_events.csv
+  experiments/synthetic/rmma_event_results.csv
+  experiments/synthetic/rmma_seed_summary.csv
+  experiments/synthetic/rmma_variant_summary.csv
+  experiments/synthetic/rmma_summary.md
 
 Run from the project root:
-  .venv/bin/python scripts/experiments/rmma_replay_validation.py
+  python scripts/experiments/rmma_replay_validation.py
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ import numpy as np
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = PROJECT_ROOT / "output" / "experiments"
+OUT_DIR = PROJECT_ROOT / "experiments" / "synthetic"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 MASTER_SEED = 364464

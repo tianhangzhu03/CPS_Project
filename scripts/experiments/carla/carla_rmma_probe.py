@@ -28,7 +28,7 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SCENARIOS = PROJECT_ROOT / "scripts" / "experiments" / "carla" / "scenarios.yaml"
-DEFAULT_OUTPUT = PROJECT_ROOT / "output" / "carla" / "raw_logs"
+DEFAULT_OUTPUT = PROJECT_ROOT / "experiments" / "carla_v3" / "data" / "raw_logs"
 
 RAW_FIELDS = [
     "frame",

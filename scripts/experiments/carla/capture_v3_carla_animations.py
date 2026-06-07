@@ -29,8 +29,8 @@ from carla_rmma_probe import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SCENARIOS = PROJECT_ROOT / "scripts" / "experiments" / "carla" / "scenarios.yaml"
-DEFAULT_OUTPUT = PROJECT_ROOT / "output" / "carla_v3" / "figures" / "carla_animations"
-DEFAULT_PACKAGE_OUTPUT = PROJECT_ROOT / "Carla_exp_V3" / "figures" / "carla_animations"
+DEFAULT_OUTPUT = PROJECT_ROOT / "figures" / "carla_v3" / "carla_animations"
+DEFAULT_PACKAGE_OUTPUT = None
 
 CAPTURE_SCENARIOS = ["valid_handoff", "obstacle_late_trigger"]
 
